@@ -8,12 +8,12 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background: radial-gradient(ellipse at top, #1e6b4a 0%, #0f3d2e 55%, #082018 100%);
+    background: radial-gradient(ellipse at top, #1e3a8a 0%, #0f172a 55%, #050814 100%);
     color: white; min-height: 100vh; padding: 15px;
     position: relative; overflow-x: hidden;
   }
 
-  /* ===== ЦВЕТНАЯ ГИРЛЯНДА ===== */
+  /* ===== КРАСНО-СИНЯЯ ГИРЛЯНДА ===== */
   .garland-top, .garland-bottom {
     position: fixed; left: 0; right: 0; height: 42px;
     z-index: 50; pointer-events: none;
@@ -36,17 +36,16 @@
   .bulb::before {
     content: ''; position: absolute; top: -8px; left: 50%;
     transform: translateX(-50%); width: 4px; height: 8px;
-    background: #2a2a2a; border-radius: 2px;
+    background: #1e293b; border-radius: 2px;
   }
   .garland-bottom .bulb::before { top: auto; bottom: -8px; }
   .garland-left .bulb::before, .garland-right .bulb::before {
     top: 50%; left: -8px; transform: translateY(-50%);
   }
-  .bulb:nth-child(5n+1) { background: #ff2e2e; box-shadow: 0 0 22px #ff2e2e, 0 0 45px #ff2e2e; animation-delay: 0s; }
-  .bulb:nth-child(5n+2) { background: #ffe100; box-shadow: 0 0 22px #ffe100, 0 0 45px #ffe100; animation-delay: 0.3s; }
-  .bulb:nth-child(5n+3) { background: #2eff7a; box-shadow: 0 0 22px #2eff7a, 0 0 45px #2eff7a; animation-delay: 0.6s; }
-  .bulb:nth-child(5n+4) { background: #2ed6ff; box-shadow: 0 0 22px #2ed6ff, 0 0 45px #2ed6ff; animation-delay: 0.9s; }
-  .bulb:nth-child(5n+5) { background: #ff4dff; box-shadow: 0 0 22px #ff4dff, 0 0 45px #ff4dff; animation-delay: 1.2s; }
+  .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 22px #ef4444, 0 0 45px #ef4444; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #3b82f6; box-shadow: 0 0 22px #3b82f6, 0 0 45px #3b82f6; animation-delay: 0.3s; }
+  .bulb:nth-child(4n+3) { background: #f8fafc; box-shadow: 0 0 22px #f8fafc, 0 0 45px #bfdbfe; animation-delay: 0.6s; }
+  .bulb:nth-child(4n+4) { background: #ffd700; box-shadow: 0 0 22px #ffd700, 0 0 45px #ffb700; animation-delay: 0.9s; }
   @keyframes glow {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.55; transform: scale(1.22); }
@@ -70,15 +69,15 @@
 
   .frost {
     width: 14px; height: 14px; border-radius: 50%;
-    background: radial-gradient(circle, #fff 0%, #dff6ff 55%, rgba(255,255,255,0) 75%);
-    box-shadow: 0 0 12px #fff, 0 0 26px #bdf0ff, 0 0 40px rgba(255,255,255,0.7);
+    background: radial-gradient(circle, #fff 0%, #dbeafe 55%, rgba(255,255,255,0) 75%);
+    box-shadow: 0 0 12px #fff, 0 0 26px #bfdbfe, 0 0 40px rgba(255,255,255,0.7);
     animation: frostTwinkle 2.4s infinite ease-in-out; position: relative;
   }
   .frost::after {
     content: '❄'; position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
     font-size: 13px; color: #fff;
-    text-shadow: 0 0 10px #fff, 0 0 20px #aee9ff;
+    text-shadow: 0 0 10px #fff, 0 0 20px #93c5fd;
   }
   @keyframes frostTwinkle {
     0%, 100% { opacity: 0.95; transform: scale(1); filter: brightness(1.2); }
@@ -88,7 +87,7 @@
   /* ===== МИШУРА ===== */
   .tinsel {
     position: fixed; pointer-events: none; z-index: 48;
-    font-size: 26px; opacity: 0.8; line-height: 1;
+    font-size: 26px; opacity: 0.85; line-height: 1;
     animation: tinselSway 4s infinite ease-in-out;
     filter: drop-shadow(0 0 8px rgba(255,215,0,0.6));
   }
@@ -104,7 +103,7 @@
   .snow {
     position: fixed; top: -10px; color: white; pointer-events: none;
     animation: fall linear infinite; z-index: 1;
-    text-shadow: 0 0 10px rgba(255,255,255,1), 0 0 18px rgba(190,240,255,0.9);
+    text-shadow: 0 0 10px rgba(255,255,255,1), 0 0 18px rgba(191,219,254,0.9);
   }
   @keyframes fall {
     0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
@@ -115,37 +114,37 @@
   .music-btn {
     position: fixed; top: 62px; right: 62px; z-index: 60;
     width: 54px; height: 54px; border-radius: 50%;
-    background: linear-gradient(135deg, #ff2e2e, #ff8c00);
-    border: 3px solid #ffe100; color: #fff;
+    background: linear-gradient(135deg, #dc2626, #2563eb);
+    border: 3px solid #ffd700; color: #fff;
     font-size: 1.5em; cursor: pointer;
-    box-shadow: 0 0 25px rgba(255,225,0,0.8), 0 0 50px rgba(255,140,0,0.5);
+    box-shadow: 0 0 25px rgba(255,215,0,0.8), 0 0 50px rgba(37,99,235,0.5);
     transition: all 0.2s; display: flex; align-items: center; justify-content: center;
   }
-  .music-btn:hover { transform: scale(1.12); box-shadow: 0 0 40px rgba(255,225,0,1); }
-  .music-btn.playing { background: linear-gradient(135deg, #16a34a, #22c55e); }
+  .music-btn:hover { transform: scale(1.12); box-shadow: 0 0 40px rgba(255,215,0,1); }
+  .music-btn.playing { background: linear-gradient(135deg, #2563eb, #dc2626); }
 
   .container { max-width: 1100px; margin: 0 auto; position: relative; z-index: 2; padding: 80px 60px; }
 
   h1 {
     text-align: center; font-size: 2.3em; color: #fff6b0;
-    text-shadow: 0 0 12px #ffe100, 0 0 35px #ffb700, 0 0 70px #ff8c00;
+    text-shadow: 0 0 12px #ffd700, 0 0 35px #ff4d4d, 0 0 70px #3b82f6;
     margin-bottom: 6px; animation: titleGlow 3s infinite ease-in-out;
     letter-spacing: 1px;
   }
   @keyframes titleGlow {
-    0%, 100% { text-shadow: 0 0 12px #ffe100, 0 0 35px #ffb700, 0 0 70px #ff8c00; }
-    50% { text-shadow: 0 0 24px #ffe100, 0 0 55px #ffb700, 0 0 100px #ff8c00; }
+    0%, 100% { text-shadow: 0 0 12px #ffd700, 0 0 35px #ff4d4d, 0 0 70px #3b82f6; }
+    50% { text-shadow: 0 0 24px #ffd700, 0 0 55px #ff4d4d, 0 0 100px #60a5fa; }
   }
-  .subtitle { text-align: center; color: #d6ffe9; margin-bottom: 18px; font-size: 1.05em; font-weight: 600; }
+  .subtitle { text-align: center; color: #dbeafe; margin-bottom: 18px; font-size: 1.05em; font-weight: 600; }
 
   .scores { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
   .score-card {
-    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    background: linear-gradient(135deg, #1d4ed8 0%, #dc2626 100%);
     padding: 12px 22px; border-radius: 14px;
-    border: 3px solid #ffe100; font-size: 1.08em; min-width: 150px; text-align: center;
-    box-shadow: 0 0 20px rgba(255,225,0,0.6), inset 0 0 12px rgba(255,255,255,0.25);
+    border: 3px solid #ffd700; font-size: 1.08em; min-width: 150px; text-align: center;
+    box-shadow: 0 0 20px rgba(255,215,0,0.6), inset 0 0 12px rgba(255,255,255,0.2);
   }
-  .score-card .team-name { color: #fff6b0; font-weight: bold; text-shadow: 0 0 8px rgba(255,225,0,0.8); }
+  .score-card .team-name { color: #fff6b0; font-weight: bold; text-shadow: 0 0 8px rgba(255,215,0,0.8); }
   .score-card .team-score { font-size: 1.5em; font-weight: bold; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.7); }
   .score-card.negative { border-color: #ff6b6b; box-shadow: 0 0 20px rgba(255,107,107,0.8); }
 
@@ -157,50 +156,50 @@
     font-size: 1.08em; border: none; color: white;
   }
   .cell.category {
-    background: linear-gradient(135deg, #16a34a, #22c55e);
+    background: linear-gradient(135deg, #1e40af, #2563eb);
     cursor: default; font-size: 0.92em;
-    border: 2px solid #ffe100; box-shadow: 0 0 12px rgba(255,225,0,0.5);
+    border: 2px solid #ffd700; box-shadow: 0 0 12px rgba(255,215,0,0.5);
   }
   .cell.question {
-    background: linear-gradient(135deg, #e11d48, #ff3b6b);
-    font-size: 1.25em; border: 2px solid #ffe100;
-    box-shadow: 0 0 15px rgba(255,59,107,0.7);
+    background: linear-gradient(135deg, #991b1b, #ef4444);
+    font-size: 1.25em; border: 2px solid #ffd700;
+    box-shadow: 0 0 15px rgba(239,68,68,0.7);
   }
   .cell.question:hover {
-    background: linear-gradient(135deg, #ff3b6b, #ff6b8a);
-    transform: scale(1.1); box-shadow: 0 0 30px rgba(255,59,107,1);
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    transform: scale(1.1); box-shadow: 0 0 30px rgba(239,68,68,1);
   }
   .cell.cat-bag {
-    background: linear-gradient(135deg, #ff8c00, #ffb347);
-    border: 2px solid #fff; box-shadow: 0 0 15px rgba(255,140,0,0.8);
+    background: linear-gradient(135deg, #b91c1c, #f59e0b);
+    border: 2px solid #fff; box-shadow: 0 0 15px rgba(245,158,11,0.8);
     font-size: 1.3em;
   }
-  .cell.cat-bag:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(255,140,0,1); }
+  .cell.cat-bag:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(245,158,11,1); }
   .cell.auction {
-    background: linear-gradient(135deg, #9333ea, #c084fc);
-    border: 2px solid #ffe100; box-shadow: 0 0 15px rgba(147,51,234,0.8);
+    background: linear-gradient(135deg, #1e3a8a, #6366f1);
+    border: 2px solid #ffd700; box-shadow: 0 0 15px rgba(99,102,241,0.8);
     font-size: 1.3em;
   }
-  .cell.auction:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(147,51,234,1); }
-  .cell.used { background: #1f2937; color: #4b5563; cursor: default; border: 1px solid #374151; }
+  .cell.auction:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(99,102,241,1); }
+  .cell.used { background: #111827; color: #4b5563; cursor: default; border: 1px solid #374151; }
   .cell.used:hover { transform: none; box-shadow: none; }
 
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.85); display: flex; align-items: center;
+    background: rgba(5,8,20,0.9); display: flex; align-items: center;
     justify-content: center; z-index: 100; padding: 15px; overflow-y: auto;
     backdrop-filter: blur(6px);
   }
   .modal {
-    background: linear-gradient(135deg, #16a34a 0%, #0e7490 100%);
-    border: 4px solid #ffe100; border-radius: 20px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #7f1d1d 100%);
+    border: 4px solid #ffd700; border-radius: 20px;
     padding: 28px; max-width: 700px; width: 100%;
-    box-shadow: 0 0 80px rgba(255,225,0,0.7), inset 0 0 40px rgba(0,0,0,0.35);
+    box-shadow: 0 0 80px rgba(255,215,0,0.7), inset 0 0 40px rgba(0,0,0,0.35);
     margin: auto;
   }
   .modal h2 {
     color: #fff6b0; margin-bottom: 15px; text-align: center; font-size: 1.55em;
-    text-shadow: 0 0 12px rgba(255,225,0,0.9);
+    text-shadow: 0 0 12px rgba(255,215,0,0.9);
   }
   .modal .question-text {
     font-size: 1.45em; margin-bottom: 20px; line-height: 1.5;
@@ -208,61 +207,61 @@
   }
   .modal button {
     width: 100%; padding: 15px; font-size: 1.18em; font-weight: bold;
-    background: linear-gradient(135deg, #e11d48, #ff3b6b);
-    color: white; border: 2px solid #ffe100; border-radius: 12px;
+    background: linear-gradient(135deg, #b91c1c, #ef4444);
+    color: white; border: 2px solid #ffd700; border-radius: 12px;
     cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
-    box-shadow: 0 5px 20px rgba(255,59,107,0.6);
+    box-shadow: 0 5px 20px rgba(239,68,68,0.6);
   }
-  .modal button:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,59,107,1); }
+  .modal button:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(239,68,68,1); }
   .modal button.green {
-    background: linear-gradient(135deg, #16a34a, #22c55e);
-    border-color: #fff; box-shadow: 0 5px 20px rgba(34,197,94,0.6);
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    border-color: #fff; box-shadow: 0 5px 20px rgba(59,130,246,0.6);
   }
-  .modal button.green:hover { box-shadow: 0 8px 30px rgba(34,197,94,1); }
+  .modal button.green:hover { box-shadow: 0 8px 30px rgba(59,130,246,1); }
   .modal button.red {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
+    background: linear-gradient(135deg, #991b1b, #dc2626);
     border-color: #fca5a5;
   }
   .modal button.blue {
-    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
-    border-color: #7dd3fc; box-shadow: 0 5px 20px rgba(14,165,233,0.6);
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    border-color: #93c5fd; box-shadow: 0 5px 20px rgba(37,99,235,0.6);
   }
-  .modal button.blue:hover { box-shadow: 0 8px 30px rgba(14,165,233,1); }
+  .modal button.blue:hover { box-shadow: 0 8px 30px rgba(37,99,235,1); }
   .modal button.gray {
-    background: linear-gradient(135deg, #4b5563, #6b7280);
+    background: linear-gradient(135deg, #374151, #6b7280);
     border-color: #9ca3af; box-shadow: 0 5px 20px rgba(0,0,0,0.4);
   }
 
   .team-select { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
   .team-select button {
-    background: linear-gradient(135deg, #16a34a, #22c55e);
-    border: 2px solid #ffe100; margin-bottom: 0;
-    box-shadow: 0 0 15px rgba(255,225,0,0.5);
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    border: 2px solid #ffd700; margin-bottom: 0;
+    box-shadow: 0 0 15px rgba(255,215,0,0.5);
   }
   .team-select button:hover {
-    background: linear-gradient(135deg, #22c55e, #4ade80);
-    box-shadow: 0 0 30px rgba(255,225,0,0.9);
+    background: linear-gradient(135deg, #2563eb, #60a5fa);
+    box-shadow: 0 0 30px rgba(255,215,0,0.9);
   }
 
   .setup { text-align: center; padding: 30px 15px; }
   .setup input {
     display: block; margin: 10px auto; padding: 13px; font-size: 1.12em;
-    width: 280px; border-radius: 12px; border: 2px solid #22c55e;
-    background: rgba(22, 163, 74, 0.35); color: white; text-align: center;
+    width: 280px; border-radius: 12px; border: 2px solid #3b82f6;
+    background: rgba(30, 64, 175, 0.45); color: white; text-align: center;
     box-shadow: inset 0 0 12px rgba(0,0,0,0.3);
   }
-  .setup input:focus { outline: none; border-color: #ffe100; box-shadow: 0 0 18px rgba(255,225,0,0.7); }
+  .setup input:focus { outline: none; border-color: #ffd700; box-shadow: 0 0 18px rgba(255,215,0,0.7); }
   .setup button {
     padding: 16px 44px; font-size: 1.32em; font-weight: bold;
-    background: linear-gradient(135deg, #e11d48, #ff3b6b);
-    color: white; border: 3px solid #ffe100; border-radius: 14px;
+    background: linear-gradient(135deg, #b91c1c, #ef4444);
+    color: white; border: 3px solid #ffd700; border-radius: 14px;
     cursor: pointer; margin-top: 22px; transition: all 0.2s;
-    box-shadow: 0 0 25px rgba(255,225,0,0.6);
+    box-shadow: 0 0 25px rgba(255,215,0,0.6);
   }
-  .setup button:hover { transform: scale(1.06); box-shadow: 0 0 45px rgba(255,225,0,1); }
+  .setup button:hover { transform: scale(1.06); box-shadow: 0 0 45px rgba(255,215,0,1); }
   .player-input-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
-  .player-input-row label { width: 110px; text-align: right; color: #d6ffe9; font-weight: 600; }
-  .hint { text-align: center; color: #d6ffe9; font-size: 0.98em; margin-bottom: 15px; }
+  .player-input-row label { width: 110px; text-align: right; color: #dbeafe; font-weight: 600; }
+  .hint { text-align: center; color: #dbeafe; font-size: 0.98em; margin-bottom: 15px; }
 
   @media (max-width: 600px) {
     h1 { font-size: 1.55em; }
@@ -803,7 +802,7 @@ function playAuction(cost) {
         <h2>🔨 АУКЦИОН — ${cost} очков</h2>
         <div class="question-text">${question}</div>
         <div class="hint">Команды называют ставки вслух. Введи победившую ставку и выбери команду:</div>
-        <input type="number" id="auctionBid" value="${cost}" min="${cost}" style="width:100%;padding:13px;font-size:1.12em;border-radius:10px;border:2px solid #ffe100;background:rgba(22,163,74,0.35);color:white;text-align:center;margin-bottom:15px;">
+        <input type="number" id="auctionBid" value="${cost}" min="${cost}" style="width:100%;padding:13px;font-size:1.12em;border-radius:10px;border:2px solid #ffd700;background:rgba(30,64,175,0.45);color:white;text-align:center;margin-bottom:15px;">
         <div class="team-select">
           ${state.teams.map((t, i) => `<button onclick="askAuctionTeam(${i}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
         </div>
@@ -898,7 +897,7 @@ function showFinalBid() {
       <div class="modal">
         <h2>🏆 Ставка — ${team.name}</h2>
         <div class="hint">Баланс: <b>${team.score}</b><br>Введи ставку (от 0 до ${Math.max(0, team.score)}):</div>
-        <input type="number" id="finalBid" value="0" min="0" max="${Math.max(0, team.score)}" style="width:100%;padding:13px;font-size:1.12em;border-radius:10px;border:2px solid #ffe100;background:rgba(22,163,74,0.35);color:white;text-align:center;margin-bottom:15px;">
+        <input type="number" id="finalBid" value="0" min="0" max="${Math.max(0, team.score)}" style="width:100%;padding:13px;font-size:1.12em;border-radius:10px;border:2px solid #ffd700;background:rgba(30,64,175,0.45);color:white;text-align:center;margin-bottom:15px;">
         <button class="blue" onclick="saveFinalBid()">СОХРАНИТЬ СТАВКУ</button>
       </div>
     </div>
@@ -987,9 +986,9 @@ function showFinalResults() {
   let html = '<h2>🏆 ИТОГИ ИГРЫ</h2>';
   sorted.forEach((t, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
-    html += `<div style="font-size:1.45em;margin:12px 0;${i===0?'color:#fff6b0;font-weight:bold;text-shadow:0 0 12px #ffe100;':''}">${medal} ${t.name}: ${t.score}</div>`;
+    html += `<div style="font-size:1.45em;margin:12px 0;${i===0?'color:#fff6b0;font-weight:bold;text-shadow:0 0 12px #ffd700;':''}">${medal} ${t.name}: ${t.score}</div>`;
   });
-  html += `<div style="margin-top:20px;font-size:1.55em;color:#ff6b8a;font-weight:bold;text-shadow:0 0 12px rgba(255,59,107,0.9);">Победитель: ${sorted[0].name}!</div>`;
+  html += `<div style="margin-top:20px;font-size:1.55em;color:#ff6b6b;font-weight:bold;text-shadow:0 0 12px rgba(255,59,107,0.9);">Победитель: ${sorted[0].name}!</div>`;
   html += `<button onclick="location.reload()" style="margin-top:20px;">Играть снова</button>`;
   app.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
 }
