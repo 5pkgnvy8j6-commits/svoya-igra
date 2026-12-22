@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Своя игра</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: white; min-height: 100vh; padding: 15px;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  h1 {
+    text-align: center; font-size: 2.2em; color: #e94560;
+    text-shadow: 0 0 20px rgba(233,69,96,0.5); margin-bottom: 10px;
+  }
+  .scores {
+    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+  .score-card {
+    background: #0f3460; padding: 10px 20px; border-radius: 10px;
+    border: 2px solid #e94560; font-size: 1.1em;
+  }
+  .score-card.active { background: #e94560; color: white; box-shadow: 0 0 20px #e94560; }
+  .turn-info {
+    text-align: center; font-size: 1.3em; color: #ffd700;
+    margin-bottom: 15px; font-weight: bold;
+  }
+  .board { display: grid; gap: 6px; margin-bottom: 20px; }
+  .board-row { display: grid; gap: 6px; }
+  .cell {
+    padding: 15px 5px; text-align: center; font-weight: bold;
+    border-radius: 8px; cursor: pointer; transition: all 0.2s;
+    font-size: 1.1em; border: none; color: white;
+  }
+  .cell.category { background: #0f3460; cursor: default; font-size: 0.95em; }
+  .cell.question { background: #e94560; font-size: 1.2em; }
+  .cell.question:hover { background: #ff6b81; transform: scale(1.05); }
+  .cell.cat-bag { background: #8b5a2b; }
+  .cell.cat-bag:hover { background: #a06a3a; }
+  .cell.auction { background: #8b0000; }
+  .cell.auction:hover { background: #b00000; }
+  .cell.used { background: #333; color: #666; cursor: default; }
+  .cell.used:hover { transform: none; }
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85); display: flex; align-items: center;
+    justify-content: center; z-index: 100; padding: 15px;
+  }
+  .modal {
+    background: #16213e; border: 3px solid #e94560; border-radius: 15px;
+    padding: 25px; max-width: 600px; width: 100%;
+    box-shadow: 0 0 50px rgba(233,69,96,0.5);
+  }
+  .modal h2 { color: #ffd700; margin-bottom: 15px; text-align: center; }
+  .modal .question-text {
+    font-size: 1.2em; margin-bottom: 20px; line-height: 1.5;
+    text-align: center;
+  }
+  .modal input {
+    width: 100%; padding: 12px; font-size: 1.1em; border-radius: 8px;
+    border: 2px solid #0f3460; background: #0f3460; color: white;
+    margin-bottom: 15px;
+  }
+  .modal input:focus { outline: none; border-color: #e94560; }
+  .modal button {
+    width: 100%; padding: 12px; font-size: 1.1em; font-weight: bold;
+    background: #e94560; color: white; border: none; border-radius: 8px;
+    cursor: pointer; transition: background 0.2s; margin-bottom: 8px;
+  }
+  .modal button:hover { background: #ff6b81; }
+  .result-correct { color: #4ade80; font-size: 1.3em; text-align: center; margin: 15px 0; }
+  .result-wrong { color: #f87171; font-size: 1.3em; text-align: center; margin: 15px 0; }
+  .setup { text-align: center; padding: 30px 15px; }
+  .setup input {
+    display: block; margin: 10px auto; padding: 12px; font-size: 1.1em;
+    width: 280px; border-radius: 8px; border: 2px solid #0f3460;
+    background: #0f3460; color: white;
+  }
+  .setup input:focus { outline: none; border-color: #e94560; }
+  .setup button {
+    padding: 15px 40px; font-size: 1.3em; font-weight: bold;
+    background: #e94560; color: white; border: none; border-radius: 10px;
+    cursor: pointer; margin-top: 20px; transition: all 0.2s;
+  }
+  .setup button:hover { background: #ff6b81; transform: scale(1.05); }
+  .player-input-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
+  .player-input-row label { width: 90px; text-align: right; }
+  @media (max-width: 600px) {
+    h1 { font-size: 1.5em; }
+    .cell { padding: 10px 3px; font-size: 0.9em; }
+    .cell.category { font-size: 0.75em; }
+    .score-card { font-size: 0.9em; padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+// ===================== ДАННЫЕ =====================
+const ROUNDS = [
+  {
+    name: "РАУНД 1",
+    costs: [100, 200, 300, 400, 500],
+    specType: "cat", specCost: 300,
+    data: {
+      "История": {
+        100: ["В каком году произошло Крещение Руси?", "988"],
+        200: ["Кто был первым президентом России?", "Борис Ельцин"],
+        300: ["В каком году началась Великая Отечественная война?", "1941"],
+        400: ["Кто основал Санкт-Петербург?", "Пётр I"],
+        500: ["В каком году распался СССР?", "1991"],
+      },
+      "География": {
+        100: ["Самая длинная река в России?", "Лена"],
+        200: ["Столица Австралии?", "Канберра"],
+        300: ["Самое глубокое озеро в мире?", "Байкал"],
+        400: ["Самая высокая гора в России?", "Эльбрус"],
+        500: ["Сколько часовых поясов в России?", "11"],
+      },
+      "Наука": {
+        100: ["Химический символ воды?", "H2O"],
+        200: ["Сколько планет в Солнечной системе?", "8"],
+        300: ["Кто открыл периодический закон?", "Менделеев"],
+        400: ["Скорость света в вакууме (км/с)?", "300000"],
+        500: ["Какой газ преобладает в атмосфере Земли?", "Азот"],
+      },
+      "Кино и музыка": {
+        100: ["Кто сыграл Джека в «Титанике»?", "ДиКаприо"],
+        200: ["Сколько струн у гитары?", "6"],
+        300: ["Кто режиссёр фильма «Матрица»?", "Вачовски"],
+        400: ["Группа с песней «Bohemian Rhapsody»?", "Queen"],
+        500: ["В каком году вышел первый фильм о Гарри Поттере?", "2001"],
+      },
+    }
+  },
+  {
+    name: "РАУНД 2",
+    costs: [200, 400, 600, 800, 1000],
+    specType: "auction", specCost: 600,
+    data: {
+      "Литература": {
+        200: ["Кто написал «Войну и мир»?", "Толстой"],
+        400: ["Автор «Преступления и наказания»?", "Достоевский"],
+        600: ["Кто написал «Мастера и Маргариту»?", "Булгаков"],
+        800: ["Автор «Евгения Онегина»?", "Пушкин"],
+        1000: ["Кто написал «1984»?", "Оруэлл"],
+      },
+      "Спорт": {
+        200: ["Сколько игроков в футбольной команде?", "11"],
+        400: ["В каком виде спорта используют шайбу?", "Хоккей"],
+        600: ["Сколько колец на олимпийском флаге?", "5"],
+        800: ["Какой вид спорта называют «королём спорта»?", "Футбол"],
+        1000: ["Где прошли Олимпийские игры 2014 года?", "Сочи"],
+      },
+      "Космос": {
+        200: ["Ближайшая к Земле звезда?", "Солнце"],
+        400: ["Первая планета от Солнца?", "Меркурий"],
+        600: ["Кто первым полетел в космос?", "Гагарин"],
+        800: ["Сколько планет в Солнечной системе?", "8"],
+        1000: ["Как называется наша галактика?", "Млечный путь"],
+      },
+      "Еда": {
+        200: ["Какой овощ называют «вторым хлебом»?", "Картофель"],
+        400: ["Из какой страны родом пицца?", "Италия"],
+        600: ["Какой напиток делают из винограда?", "Вино"],
+        800: ["Какой продукт делают из молока?", "Сыр"],
+        1000: ["Какой плод называют «королём фруктов»?", "Дуриан"],
+      },
+    }
+  },
+  {
+    name: "РАУНД 3",
+    costs: [300, 600, 900, 1200, 1500],
+    specType: "cat", specCost: 900,
+    data: {
+      "Разное": {
+        300: ["Сколько цветов в радуге?", "7"],
+        600: ["Сколько минут в сутках?", "1440"],
+        900: ["Сколько букв в русском алфавите?", "33"],
+        1200: ["Сколько сторон у куба?", "6"],
+        1500: ["Сколько дней в високосном году?", "366"],
+      },
+      "Искусство": {
+        300: ["Кто нарисовал «Мону Лизу»?", "Леонардо да Винчи"],
+        600: ["В каком музее хранится «Мона Лиза»?", "Лувр"],
+        900: ["Кто написал «Чёрный квадрат»?", "Малевич"],
+        1200: ["Какой художник отрезал себе ухо?", "Ван Гог"],
+        1500: ["Сколько картин в серии «Времена года» Вивальди?", "4"],
+      },
+      "Технологии": {
+        300: ["Что означает «WWW»?", "World Wide Web"],
+        600: ["Кто основал Apple?", "Стив Джобс"],
+        900: ["Сколько бит в байте?", "8"],
+        1200: ["Как расшифровывается «ПК»?", "Персональный компьютер"],
+        1500: ["В каком году появился первый iPhone?", "2007"],
+      },
+      "Загадки": {
+        300: ["Что можно увидеть с закрытыми глазами?", "Сон"],
+        600: ["Что идёт, не двигаясь с места?", "Часы"],
+        900: ["Чем больше из неё берёшь, тем больше становится?", "Яма"],
+        1200: ["Что бьют, а оно не плачет?", "Барабан"],
+        1500: ["Что за обедом всего нужнее?", "Рот"],
+      },
+    }
+  }
+];
+
+const SPECIAL_CAT = [
+  ["Что находится между горой и долиной?", "Буква И"],
+  ["Какое слово всегда звучит неверно?", "Неверно"],
+  ["Сколько месяцев в году имеют 28 дней?", "Все"],
+];
+
+const SPECIAL_AUCTION = [
+  ["Какой рукой лучше размешивать чай?", "Ложкой"],
+  ["Что можно приготовить, но нельзя съесть?", "Уроки"],
+  ["У кого есть шапка без головы и нога без сапога?", "Гриб"],
+];
+
+const FINAL_QUESTION = ["Какая страна подарила США статую Свободы?", "Франция"];
+
+// ===================== СОСТОЯНИЕ =====================
+let state = {
+  players: [],
+  roundIndex: 0,
+  turn: 0,
+  board: {},
+  answered: 0,
+  total: 0,
+};
+
+// ===================== УТИЛИТЫ =====================
+function checkAnswer(user, correct) {
+  const u = user.toLowerCase().trim().replace(/\s+/g, ' ');
+  const c = correct.toLowerCase().trim().replace(/\s+/g, ' ');
+  if (!u) return false;
+  return u === c || u.includes(c) || c.includes(u) || u.replace(/\s/g, '') === c.replace(/\s/g, '');
+}
+
+function randomChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// ===================== РЕНДЕР =====================
+const app = document.getElementById('app');
+
+function renderSetup() {
+  app.innerHTML = `
+    <div class="setup">
+      <h1>🎬 СВОЯ ИГРА</h1>
+      <p style="margin-bottom:20px;font-size:1.1em;">Введите имена игроков (минимум 2):</p>
+      <div id="playerInputs"></div>
+      <button onclick="addPlayerInput()">+ Добавить игрока</button>
+      <button onclick="startGame()" style="display:block;margin:20px auto 0;">НАЧАТЬ ИГРУ</button>
+    </div>
+  `;
+  for (let i = 0; i < 2; i++) addPlayerInput();
+}
+
+function addPlayerInput() {
+  const container = document.getElementById('playerInputs');
+  const count = container.children.length;
+  if (count >= 6) return;
+  const row = document.createElement('div');
+  row.className = 'player-input-row';
+  row.innerHTML = `
+    <label>Игрок ${count + 1}:</label>
+    <input type="text" class="player-name" placeholder="Имя" maxlength="20">
+  `;
+  container.appendChild(row);
+}
+
+function startGame() {
+  const inputs = document.querySelectorAll('.player-name');
+  const names = [];
+  inputs.forEach(inp => {
+    const n = inp.value.trim();
+    if (n) names.push(n);
+  });
+  if (names.length < 2) {
+    alert('Нужно минимум 2 игрока!');
+    return;
+  }
+  state.players = names.map(n => ({ name: n, score: 0 }));
+  state.roundIndex = 0;
+  startRound();
+}
+
+function startRound() {
+  if (state.roundIndex >= ROUNDS.length) {
+    renderFinal();
+    return;
+  }
+  const round = ROUNDS[state.roundIndex];
+  state.board = {};
+  for (const cat of Object.keys(round.data)) {
+    state.board[cat] = {};
+    for (const c of round.costs) state.board[cat][c] = true;
+  }
+  const cats = Object.keys(round.data);
+  const specCat = randomChoice(cats);
+  state.board[specCat][round.specCost] = round.specType;
+  state.answered = 0;
+  state.total = cats.length * round.costs.length;
+  state.turn = 0;
+  renderRound();
+}
+
+function renderRound() {
+  const round = ROUNDS[state.roundIndex];
+  const cats = Object.keys(state.board);
+  const currentPlayer = state.players[state.turn % state.players.length];
+
+  let scoresHtml = '';
+  state.players.forEach((p, i) => {
+    const active = i === (state.turn % state.players.length) ? ' active' : '';
+    scoresHtml += `<div class="score-card${active}">${p.name}: <b>${p.score}</b></div>`;
+  });
+
+  let boardHtml = '';
+  boardHtml += `<div class="board-row" style="grid-template-columns: 120px repeat(${round.costs.length}, 1fr);">`;
+  boardHtml += `<div class="cell category">Категория</div>`;
+  round.costs.forEach(c => boardHtml += `<div class="cell category">${c}</div>`);
+  boardHtml += `</div>`;
+
+  cats.forEach(cat => {
+    boardHtml += `<div class="board-row" style="grid-template-columns: 120px repeat(${round.costs.length}, 1fr);">`;
+    boardHtml += `<div class="cell category">${cat}</div>`;
+    round.costs.forEach(c => {
+      const val = state.board[cat][c];
+      if (val === null || val === false) {
+        boardHtml += `<div class="cell used">---</div>`;
+      } else if (val === 'cat') {
+        boardHtml += `<div class="cell cat-bag" onclick="chooseCell('${cat}', ${c})">🐱</div>`;
+      } else if (val === 'auction') {
+        boardHtml += `<div class="cell auction" onclick="chooseCell('${cat}', ${c})">🔨</div>`;
+      } else {
+        boardHtml += `<div class="cell question" onclick="chooseCell('${cat}', ${c})">${c}</div>`;
+      }
+    });
+    boardHtml += `</div>`;
+  });
+
+  app.innerHTML = `
+    <h1>🎬 ${round.name}</h1>
+    <div class="scores">${scoresHtml}</div>
+    <div class="turn-info">Ход: ${currentPlayer.name}</div>
+    <div class="board">${boardHtml}</div>
+  `;
+}
+
+// ===================== ИГРОВАЯ ЛОГИКА =====================
+function chooseCell(category, cost) {
+  const val = state.board[category][cost];
+  if (val === null || val === false) return;
+  state.board[category][cost] = null;
+
+  const currentPlayer = state.players[state.turn % state.players.length];
+
+  if (val === 'cat') {
+    playCatInBag(currentPlayer, cost);
+  } else if (val === 'auction') {
+    playAuction(currentPlayer, cost);
+  } else {
+    playRegular(currentPlayer, category, cost);
+  }
+}
+
+function playRegular(player, category, cost) {
+  const round = ROUNDS[state.roundIndex];
+  const [question, correct] = round.data[category][cost];
+  showQuestionModal({
+    title: `${category} — ${cost}`,
+    question,
+    onAnswer: (ans) => {
+      if (checkAnswer(ans, correct)) {
+        player.score += cost;
+        showResultModal(true, `+${cost} очков`, () => finishQuestion());
+      } else {
+        player.score -= cost;
+        showResultModal(false, `Правильный ответ: ${correct}`, () => finishQuestion());
+      }
+    }
+  });
+}
+
+function playCatInBag(current, cost) {
+  const [question, correct] = randomChoice(SPECIAL_CAT);
+  const opponents = state.players.filter(p => p.name !== current.name);
+  const target = randomChoice(opponents);
+
+  showInfoModal(
+    "🐱 КОТ В МЕШКЕ!",
+    `Вопрос передаётся игроку: <b>${target.name}</b>`,
+    () => {
+      showQuestionModal({
+        title: `Кот в мешке (${target.name})`,
+        question,
+        onAnswer: (ans) => {
+          if (checkAnswer(ans, correct)) {
+            target.score += cost;
+            showResultModal(true, `${target.name} получает +${cost}`, () => finishQuestion());
+          } else {
+            target.score -= cost;
+            showResultModal(false, `Правильный ответ: ${correct}. ${target.name} теряет ${cost}`, () => finishQuestion());
+          }
+        }
+      });
+    }
+  );
+}
+
+function playAuction(current, cost) {
+  const [question, correct] = randomChoice(SPECIAL_AUCTION);
+  const bids = {};
+  let bidIndex = 0;
+
+  function askBid() {
+    if (bidIndex >= state.players.length) {
+      let winnerName = null, winBid = -1;
+      for (const p of state.players) {
+        if (bids[p.name] > winBid) { winBid = bids[p.name]; winnerName = p.name; }
+      }
+      const winner = state.players.find(p => p.name === winnerName);
+      showQuestionModal({
+        title: `🔨 Аукцион — победил ${winner.name} (ставка ${winBid})`,
+        question,
+        onAnswer: (ans) => {
+          if (checkAnswer(ans, correct)) {
+            winner.score += winBid;
+            showResultModal(true, `${winner.name} получает +${winBid}`, () => finishQuestion());
+          } else {
+            winner.score -= winBid;
+            showResultModal(false, `Правильный ответ: ${correct}. ${winner.name} теряет ${winBid}`, () => finishQuestion());
+          }
+        }
+      });
+      return;
+    }
+    const p = state.players[bidIndex];
+    const maxBid = Math.max(cost, p.score);
+    showBidModal(p, cost, maxBid, (bid) => {
+      bids[p.name] = bid;
+      bidIndex++;
+      askBid();
+    });
+  }
+  showInfoModal("🔨 АУКЦИОН!", `${question}<br><br>Игроки делают ставки...`, askBid);
+}
+
+function finishQuestion() {
+  state.answered++;
+  state.turn++;
+  if (state.answered >= state.total) {
+    state.roundIndex++;
+    startRound();
+  } else {
+    renderRound();
+  }
+}
+
+// ===================== ФИНАЛ =====================
+function renderFinal() {
+  const [question, correct] = FINAL_QUESTION;
+  const bids = {};
+  let bidIndex = 0;
+
+  function askBids() {
+    if (bidIndex >= state.players.length) {
+      let answerIndex = 0;
+      function askAnswers() {
+        if (answerIndex >= state.players.length) {
+          state.players.forEach(p => {
+            const ans = bids[p.name].answer || '';
+            if (checkAnswer(ans, correct)) {
+              p.score += bids[p.name].bid;
+            } else {
+              p.score -= bids[p.name].bid;
+            }
+          });
+          showFinalResults();
+          return;
+        }
+        const p = state.players[answerIndex];
+        showQuestionModal({
+          title: `Финал — ${p.name}`,
+          question,
+          onAnswer: (ans) => {
+            bids[p.name].answer = ans;
+            answerIndex++;
+            askAnswers();
+          }
+        });
+      }
+      askAnswers();
+      return;
+    }
+    const p = state.players[bidIndex];
+    showBidModal(p, 0, Math.max(0, p.score), (bid) => {
+      bids[p.name] = { bid };
+      bidIndex++;
+      askBids();
+    });
+  }
+
+  showInfoModal("🏆 ФИНАЛ", `Вопрос: <b>${question}</b><br><br>Игроки делают ставки...`, askBids);
+}
+
+function showFinalResults() {
+  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  let html = '<h2>🏆 ИТОГИ ИГРЫ</h2>';
+  sorted.forEach((p, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
+    html += `<div style="font-size:1.3em;margin:10px 0;${i===0?'color:#ffd700;font-weight:bold;':''}">${medal} ${p.name}: ${p.score}</div>`;
+  });
+  html += `<div style="margin-top:20px;font-size:1.5em;color:#e94560;font-weight:bold;">Победитель: ${sorted[0].name}!</div>`;
+  html += `<button onclick="location.reload()" style="margin-top:20px;">Играть снова</button>`;
+  app.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
+}
+
+// ===================== МОДАЛЬНЫЕ ОКНА =====================
+function showQuestionModal({ title, question, onAnswer }) {
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>${title}</h2>
+        <div class="question-text">${question}</div>
+        <input type="text" id="answerInput" placeholder="Ваш ответ..." autofocus>
+        <button onclick="submitAnswer()">ОТВЕТИТЬ</button>
+      </div>
+    </div>
+  `;
+  window._onAnswer = onAnswer;
+  setTimeout(() => document.getElementById('answerInput').focus(), 50);
+  document.getElementById('answerInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitAnswer();
+  });
+}
+
+function submitAnswer() {
+  const ans = document.getElementById('answerInput').value;
+  if (window._onAnswer) window._onAnswer(ans);
+}
+
+function showResultModal(correct, message, onClose) {
+  const cls = correct ? 'result-correct' : 'result-wrong';
+  const icon = correct ? '✅' : '❌';
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <div class="${cls}">${icon} ${message}</div>
+        <button onclick="closeResult()">ПРОДОЛЖИТЬ</button>
+      </div>
+    </div>
+  `;
+  window._onCloseResult = onClose;
+}
+
+function closeResult() {
+  if (window._onCloseResult) window._onCloseResult();
+}
+
+function showInfoModal(title, text, onClose) {
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>${title}</h2>
+        <div class="question-text">${text}</div>
+        <button onclick="closeInfo()">ПРОДОЛЖИТЬ</button>
+      </div>
+    </div>
+  `;
+  window._onCloseInfo = onClose;
+}
+
+function closeInfo() {
+  if (window._onCloseInfo) window._onCloseInfo();
+}
+
+function showBidModal(player, minBid, maxBid, onBid) {
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>Ставка — ${player.name}</h2>
+        <div class="question-text">Баланс: ${player.score}<br>Диапазон ставки: ${minBid} – ${maxBid}</div>
+        <input type="number" id="bidInput" value="${minBid}" min="${minBid}" max="${maxBid}" autofocus>
+        <button onclick="submitBid()">СДЕЛАТЬ СТАВКУ</button>
+      </div>
+    </div>
+  `;
+  window._onBid = onBid;
+  window._bidMin = minBid;
+  window._bidMax = maxBid;
+  setTimeout(() => document.getElementById('bidInput').focus(), 50);
+  document.getElementById('bidInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitBid();
+  });
+}
+
+function submitBid() {
+  const input = document.getElementById('bidInput');
+  let val = parseInt(input.value);
+  if (isNaN(val)) val = window._bidMin;
+  if (val < window._bidMin) val = window._bidMin;
+  if (val > window._bidMax) val = window._bidMax;
+  if (window._onBid) window._onBid(val);
+}
+
+// ===================== СТАРТ =====================
+renderSetup();
+</script>
+</body>
+</html>
