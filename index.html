@@ -3,84 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Своя игра</title>
+<title>Своя игра — Новогодний стол</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    background: linear-gradient(135deg, #0b1a2e 0%, #1a2f4a 100%);
     color: white; min-height: 100vh; padding: 15px;
   }
-  .container { max-width: 1000px; margin: 0 auto; }
+  .container { max-width: 1100px; margin: 0 auto; }
   h1 {
-    text-align: center; font-size: 2.2em; color: #e94560;
-    text-shadow: 0 0 20px rgba(233,69,96,0.5); margin-bottom: 10px;
+    text-align: center; font-size: 2.2em; color: #ffd700;
+    text-shadow: 0 0 20px rgba(255,215,0,0.4); margin-bottom: 5px;
   }
+  .subtitle { text-align: center; color: #a0c4ff; margin-bottom: 15px; font-size: 1em; }
   .scores {
-    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
     margin-bottom: 15px;
   }
   .score-card {
-    background: #0f3460; padding: 10px 20px; border-radius: 10px;
-    border: 2px solid #e94560; font-size: 1.1em;
+    background: #0f3460; padding: 10px 18px; border-radius: 10px;
+    border: 2px solid #ffd700; font-size: 1.05em; min-width: 140px; text-align: center;
   }
-  .score-card.active { background: #e94560; color: white; box-shadow: 0 0 20px #e94560; }
-  .turn-info {
-    text-align: center; font-size: 1.3em; color: #ffd700;
-    margin-bottom: 15px; font-weight: bold;
-  }
+  .score-card .team-name { color: #ffd700; font-weight: bold; }
+  .score-card .team-score { font-size: 1.4em; font-weight: bold; }
+  .score-card.negative { border-color: #f87171; }
   .board { display: grid; gap: 6px; margin-bottom: 20px; }
   .board-row { display: grid; gap: 6px; }
   .cell {
-    padding: 15px 5px; text-align: center; font-weight: bold;
+    padding: 14px 5px; text-align: center; font-weight: bold;
     border-radius: 8px; cursor: pointer; transition: all 0.2s;
-    font-size: 1.1em; border: none; color: white;
+    font-size: 1.05em; border: none; color: white;
   }
-  .cell.category { background: #0f3460; cursor: default; font-size: 0.95em; }
-  .cell.question { background: #e94560; font-size: 1.2em; }
-  .cell.question:hover { background: #ff6b81; transform: scale(1.05); }
+  .cell.category { background: #0f3460; cursor: default; font-size: 0.9em; }
+  .cell.question { background: #c0392b; font-size: 1.2em; }
+  .cell.question:hover { background: #e74c3c; transform: scale(1.05); }
   .cell.cat-bag { background: #8b5a2b; }
   .cell.cat-bag:hover { background: #a06a3a; }
-  .cell.auction { background: #8b0000; }
-  .cell.auction:hover { background: #b00000; }
+  .cell.auction { background: #6c3483; }
+  .cell.auction:hover { background: #8e44ad; }
   .cell.used { background: #333; color: #666; cursor: default; }
   .cell.used:hover { transform: none; }
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.85); display: flex; align-items: center;
+    background: rgba(0,0,0,0.9); display: flex; align-items: center;
     justify-content: center; z-index: 100; padding: 15px;
+    overflow-y: auto;
   }
   .modal {
-    background: #16213e; border: 3px solid #e94560; border-radius: 15px;
-    padding: 25px; max-width: 600px; width: 100%;
-    box-shadow: 0 0 50px rgba(233,69,96,0.5);
+    background: #16213e; border: 3px solid #ffd700; border-radius: 15px;
+    padding: 25px; max-width: 700px; width: 100%;
+    box-shadow: 0 0 50px rgba(255,215,0,0.3);
+    margin: auto;
   }
-  .modal h2 { color: #ffd700; margin-bottom: 15px; text-align: center; }
+  .modal h2 { color: #ffd700; margin-bottom: 15px; text-align: center; font-size: 1.5em; }
   .modal .question-text {
-    font-size: 1.2em; margin-bottom: 20px; line-height: 1.5;
-    text-align: center;
+    font-size: 1.4em; margin-bottom: 20px; line-height: 1.5;
+    text-align: center; color: #fff;
   }
-  .modal input {
-    width: 100%; padding: 12px; font-size: 1.1em; border-radius: 8px;
-    border: 2px solid #0f3460; background: #0f3460; color: white;
-    margin-bottom: 15px;
+  .modal .answer-text {
+    font-size: 1.3em; margin: 15px 0; text-align: center;
+    color: #4ade80; font-weight: bold;
   }
-  .modal input:focus { outline: none; border-color: #e94560; }
   .modal button {
-    width: 100%; padding: 12px; font-size: 1.1em; font-weight: bold;
+    width: 100%; padding: 14px; font-size: 1.15em; font-weight: bold;
     background: #e94560; color: white; border: none; border-radius: 8px;
-    cursor: pointer; transition: background 0.2s; margin-bottom: 8px;
+    cursor: pointer; transition: background 0.2s; margin-bottom: 10px;
   }
   .modal button:hover { background: #ff6b81; }
-  .result-correct { color: #4ade80; font-size: 1.3em; text-align: center; margin: 15px 0; }
-  .result-wrong { color: #f87171; font-size: 1.3em; text-align: center; margin: 15px 0; }
+  .modal button.green { background: #27ae60; }
+  .modal button.green:hover { background: #2ecc71; }
+  .modal button.red { background: #c0392b; }
+  .modal button.red:hover { background: #e74c3c; }
+  .modal button.blue { background: #2980b9; }
+  .modal button.blue:hover { background: #3498db; }
+  .modal button.gray { background: #555; }
+  .modal button.gray:hover { background: #777; }
+  .team-select {
+    display: flex; flex-direction: column; gap: 10px; margin: 15px 0;
+  }
+  .team-select button {
+    background: #0f3460; border: 2px solid #ffd700; margin-bottom: 0;
+  }
+  .team-select button:hover { background: #1a4a7a; }
   .setup { text-align: center; padding: 30px 15px; }
   .setup input {
     display: block; margin: 10px auto; padding: 12px; font-size: 1.1em;
     width: 280px; border-radius: 8px; border: 2px solid #0f3460;
-    background: #0f3460; color: white;
+    background: #0f3460; color: white; text-align: center;
   }
-  .setup input:focus { outline: none; border-color: #e94560; }
+  .setup input:focus { outline: none; border-color: #ffd700; }
   .setup button {
     padding: 15px 40px; font-size: 1.3em; font-weight: bold;
     background: #e94560; color: white; border: none; border-radius: 10px;
@@ -88,12 +100,14 @@
   }
   .setup button:hover { background: #ff6b81; transform: scale(1.05); }
   .player-input-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
-  .player-input-row label { width: 90px; text-align: right; }
+  .player-input-row label { width: 110px; text-align: right; }
+  .hint { text-align: center; color: #a0c4ff; font-size: 0.95em; margin-bottom: 15px; }
   @media (max-width: 600px) {
     h1 { font-size: 1.5em; }
-    .cell { padding: 10px 3px; font-size: 0.9em; }
-    .cell.category { font-size: 0.75em; }
-    .score-card { font-size: 0.9em; padding: 8px 12px; }
+    .cell { padding: 10px 3px; font-size: 0.85em; }
+    .cell.category { font-size: 0.7em; }
+    .score-card { font-size: 0.85em; padding: 8px 10px; min-width: 110px; }
+    .modal .question-text { font-size: 1.15em; }
   }
 </style>
 </head>
@@ -103,107 +117,107 @@
 // ===================== ДАННЫЕ =====================
 const ROUNDS = [
   {
-    name: "РАУНД 1",
+    name: "РАУНД 1 — Разогрев",
     costs: [100, 200, 300, 400, 500],
     specType: "cat", specCost: 300,
     data: {
-      "История": {
-        100: ["В каком году произошло Крещение Руси?", "988"],
-        200: ["Кто был первым президентом России?", "Борис Ельцин"],
-        300: ["В каком году началась Великая Отечественная война?", "1941"],
-        400: ["Кто основал Санкт-Петербург?", "Пётр I"],
-        500: ["В каком году распался СССР?", "1991"],
+      "🎄 Новый год": {
+        100: ["Какого числа отмечают Новый год в России?", "31 декабря"],
+        200: ["Кто главный Дед Мороз страны?", "Дед Мороз"],
+        300: ["Как называется главный новогодний салат?", "Оливье"],
+        400: ["В каком городе находится резиденция Деда Мороза?", "Великий Устюг"],
+        500: ["Сколько раз бьют куранты в новогоднюю ночь?", "12"],
       },
-      "География": {
-        100: ["Самая длинная река в России?", "Лена"],
-        200: ["Столица Австралии?", "Канберра"],
-        300: ["Самое глубокое озеро в мире?", "Байкал"],
-        400: ["Самая высокая гора в России?", "Эльбрус"],
-        500: ["Сколько часовых поясов в России?", "11"],
+      "🍊 Еда и напитки": {
+        100: ["Какой фрукт — символ Нового года?", "Мандарин"],
+        200: ["Что традиционно пьют на брудершафт?", "Шампанское"],
+        300: ["Какой напиток делают из мёда и специй?", "Сбитень"],
+        400: ["Как называется закуска из селёдки под шубой?", "Селёдка под шубой"],
+        500: ["Из какой страны пришла традиция есть оливье?", "Франция"],
       },
-      "Наука": {
-        100: ["Химический символ воды?", "H2O"],
-        200: ["Сколько планет в Солнечной системе?", "8"],
-        300: ["Кто открыл периодический закон?", "Менделеев"],
-        400: ["Скорость света в вакууме (км/с)?", "300000"],
-        500: ["Какой газ преобладает в атмосфере Земли?", "Азот"],
+      "❄️ Зима": {
+        100: ["Как называется зимний праздник 7 января?", "Рождество"],
+        200: ["Какой месяц открывает зиму?", "Декабрь"],
+        300: ["Что падает с неба зимой?", "Снег"],
+        400: ["Как называют сильный снегопад?", "Метель (вьюга)"],
+        500: ["Какой день самый короткий в году?", "21 декабря (зимнее солнцестояние)"],
       },
-      "Кино и музыка": {
-        100: ["Кто сыграл Джека в «Титанике»?", "ДиКаприо"],
-        200: ["Сколько струн у гитары?", "6"],
-        300: ["Кто режиссёр фильма «Матрица»?", "Вачовски"],
-        400: ["Группа с песней «Bohemian Rhapsody»?", "Queen"],
-        500: ["В каком году вышел первый фильм о Гарри Поттере?", "2001"],
+      "🎁 Подарки": {
+        100: ["Кто приносит подарки детям в России?", "Дед Мороз"],
+        200: ["Кто помогает Деду Морозу?", "Снегурочка"],
+        300: ["Где обычно находят подарки?", "Под ёлкой"],
+        400: ["Как называется песня «В лесу родилась ёлочка»?", "«В лесу родилась ёлочка»"],
+        500: ["Какой подарок считается символом Нового года в Италии?", "Бельё (красное)"],
       },
     }
   },
   {
-    name: "РАУНД 2",
+    name: "РАУНД 2 — Праздничный",
     costs: [200, 400, 600, 800, 1000],
     specType: "auction", specCost: 600,
     data: {
-      "Литература": {
-        200: ["Кто написал «Войну и мир»?", "Толстой"],
-        400: ["Автор «Преступления и наказания»?", "Достоевский"],
-        600: ["Кто написал «Мастера и Маргариту»?", "Булгаков"],
-        800: ["Автор «Евгения Онегина»?", "Пушкин"],
-        1000: ["Кто написал «1984»?", "Оруэлл"],
+      "🎅 Традиции": {
+        200: ["Что запускают в небо в новогоднюю ночь?", "Фейерверк"],
+        400: ["Как называется украшение на ёлку в виде шара?", "Ёлочный шар"],
+        600: ["Сколько ударов курантов загадывают желание?", "12"],
+        800: ["Что нужно сделать под бой курантов?", "Загадать желание"],
+        1000: ["Как называется традиционный новогодний напиток в США?", "Яичный ног"],
       },
-      "Спорт": {
-        200: ["Сколько игроков в футбольной команде?", "11"],
-        400: ["В каком виде спорта используют шайбу?", "Хоккей"],
-        600: ["Сколько колец на олимпийском флаге?", "5"],
-        800: ["Какой вид спорта называют «королём спорта»?", "Футбол"],
-        1000: ["Где прошли Олимпийские игры 2014 года?", "Сочи"],
+      "🎬 Кино": {
+        200: ["Как звали главного героя фильма «Один дома»?", "Кевин"],
+        400: ["В каком фильме играет Джим Керри в роли Гринча?", "«Гринч — похититель Рождества»"],
+        600: ["Как называется фильм про мальчика, который остался дома?", "«Один дома»"],
+        800: ["Кто режиссёр фильма «Ёлки»?", "Тимур Бекмамбетов"],
+        1000: ["Какой фильм смотрят на Новый год в Италии?", "«Ёлки» (или «Один дома»)"],
       },
-      "Космос": {
-        200: ["Ближайшая к Земле звезда?", "Солнце"],
-        400: ["Первая планета от Солнца?", "Меркурий"],
-        600: ["Кто первым полетел в космос?", "Гагарин"],
-        800: ["Сколько планет в Солнечной системе?", "8"],
-        1000: ["Как называется наша галактика?", "Млечный путь"],
+      "🌍 Мир": {
+        200: ["В какой стране Новый год встречают 1 января?", "В России (и многих других)"],
+        400: ["Какой год по восточному календарю наступает?", "Год Змеи (2025)"],
+        600: ["В какой стране вместо Деда Мороза — Санта-Клаус?", "В США"],
+        800: ["Как называется испанская традиция есть 12 виноградин?", "12 виноградин"],
+        1000: ["В какой стране Новый год встречают в сентябре?", "В Израиле (Рош ха-Шана)"],
       },
-      "Еда": {
-        200: ["Какой овощ называют «вторым хлебом»?", "Картофель"],
-        400: ["Из какой страны родом пицца?", "Италия"],
-        600: ["Какой напиток делают из винограда?", "Вино"],
-        800: ["Какой продукт делают из молока?", "Сыр"],
-        1000: ["Какой плод называют «королём фруктов»?", "Дуриан"],
+      "🎵 Музыка": {
+        200: ["Какая песня самая известная новогодняя?", "«В лесу родилась ёлочка»"],
+        400: ["Кто поёт «Три белых коня»?", "Лариса Долина"],
+        600: ["Как называется песня про ёлочку в лесу?", "«В лесу родилась ёлочка»"],
+        800: ["Кто исполняет «Happy New Year»?", "ABBA"],
+        1000: ["Какая песня группы «Иванушки International» про снег?", "«Тополиный пух» (не новогодняя) / «Снег»"],
       },
     }
   },
   {
-    name: "РАУНД 3",
+    name: "РАУНД 3 — Финальный",
     costs: [300, 600, 900, 1200, 1500],
     specType: "cat", specCost: 900,
     data: {
-      "Разное": {
-        300: ["Сколько цветов в радуге?", "7"],
-        600: ["Сколько минут в сутках?", "1440"],
-        900: ["Сколько букв в русском алфавите?", "33"],
-        1200: ["Сколько сторон у куба?", "6"],
-        1500: ["Сколько дней в високосном году?", "366"],
-      },
-      "Искусство": {
-        300: ["Кто нарисовал «Мону Лизу»?", "Леонардо да Винчи"],
-        600: ["В каком музее хранится «Мона Лиза»?", "Лувр"],
-        900: ["Кто написал «Чёрный квадрат»?", "Малевич"],
-        1200: ["Какой художник отрезал себе ухо?", "Ван Гог"],
-        1500: ["Сколько картин в серии «Времена года» Вивальди?", "4"],
-      },
-      "Технологии": {
-        300: ["Что означает «WWW»?", "World Wide Web"],
-        600: ["Кто основал Apple?", "Стив Джобс"],
-        900: ["Сколько бит в байте?", "8"],
-        1200: ["Как расшифровывается «ПК»?", "Персональный компьютер"],
-        1500: ["В каком году появился первый iPhone?", "2007"],
-      },
-      "Загадки": {
-        300: ["Что можно увидеть с закрытыми глазами?", "Сон"],
-        600: ["Что идёт, не двигаясь с места?", "Часы"],
-        900: ["Чем больше из неё берёшь, тем больше становится?", "Яма"],
-        1200: ["Что бьют, а оно не плачет?", "Барабан"],
+      "🧠 Загадки": {
+        300: ["Что за звездочка такая на пальто и на платке?", "Снежинка"],
+        600: ["Зимой и летом одним цветом?", "Ёлка"],
+        900: ["Без рук, без ног, а ворота открывает?", "Ветер"],
+        1200: ["Что растёт вверх ногами?", "Сосулька"],
         1500: ["Что за обедом всего нужнее?", "Рот"],
+      },
+      "📜 История": {
+        300: ["Кто ввёл празднование Нового года 1 января в России?", "Пётр I"],
+        600: ["В каком году Пётр I ввёл новый календарь?", "1700"],
+        900: ["Как раньше называли Деда Мороза?", "Морозко"],
+        1200: ["Какой город считается родиной Снегурочки?", "Кострома"],
+        1500: ["В каком году в СССР официально вернули ёлку?", "1935"],
+      },
+      "🎨 Искусство": {
+        300: ["Какого цвета шуба Деда Мороза?", "Красная (или синяя)"],
+        600: ["Кто написал картину «Снегурочка»?", "Васнецов"],
+        900: ["Как называется опера Римского-Корсакова про снежную девушку?", "«Снегурочка»"],
+        1200: ["Какой балет Чайковского связан с зимой?", "«Щелкунчик»"],
+        1500: ["Кто написал «Щелкунчика»?", "Гофман"],
+      },
+      "🎲 Разное": {
+        300: ["Сколько дней в году?", "365 (366)"],
+        600: ["Какой месяц самый холодный?", "Январь"],
+        900: ["Сколько цветов в радуге?", "7"],
+        1200: ["Сколько сторон у снежинки?", "6"],
+        1500: ["Сколько игроков в футбольной команде?", "11"],
       },
     }
   }
@@ -225,69 +239,57 @@ const FINAL_QUESTION = ["Какая страна подарила США ста�
 
 // ===================== СОСТОЯНИЕ =====================
 let state = {
-  players: [],
+  teams: [],
   roundIndex: 0,
-  turn: 0,
   board: {},
   answered: 0,
   total: 0,
+  finalPhase: null, // для финала: 'bid' | 'answer'
+  finalBids: {},
+  finalTeamIndex: 0,
 };
 
-// ===================== УТИЛИТЫ =====================
-function checkAnswer(user, correct) {
-  const u = user.toLowerCase().trim().replace(/\s+/g, ' ');
-  const c = correct.toLowerCase().trim().replace(/\s+/g, ' ');
-  if (!u) return false;
-  return u === c || u.includes(c) || c.includes(u) || u.replace(/\s/g, '') === c.replace(/\s/g, '');
-}
-
 function randomChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-// ===================== РЕНДЕР =====================
 const app = document.getElementById('app');
 
+// ===================== НАСТРОЙКА КОМАНД =====================
 function renderSetup() {
   app.innerHTML = `
     <div class="setup">
-      <h1>🎬 СВОЯ ИГРА</h1>
-      <p style="margin-bottom:20px;font-size:1.1em;">Введите имена игроков (минимум 2):</p>
-      <div id="playerInputs"></div>
-      <button onclick="addPlayerInput()">+ Добавить игрока</button>
-      <button onclick="startGame()" style="display:block;margin:20px auto 0;">НАЧАТЬ ИГРУ</button>
+      <h1>🎄 СВОЯ ИГРА 🎄</h1>
+      <div class="subtitle">Новогодний стол • Режим ведущего</div>
+      <p style="margin:20px 0 10px;font-size:1.1em;">Введите названия 3 команд:</p>
+      <div id="teamInputs"></div>
+      <button onclick="startGame()">НАЧАТЬ ИГРУ</button>
+      <p style="margin-top:20px;color:#a0c4ff;font-size:0.9em;">
+        👑 Ты — ведущий. Вопросы читаешь вслух, ответы команд отмечаешь кнопками.
+      </p>
     </div>
   `;
-  for (let i = 0; i < 2; i++) addPlayerInput();
-}
-
-function addPlayerInput() {
-  const container = document.getElementById('playerInputs');
-  const count = container.children.length;
-  if (count >= 6) return;
-  const row = document.createElement('div');
-  row.className = 'player-input-row';
-  row.innerHTML = `
-    <label>Игрок ${count + 1}:</label>
-    <input type="text" class="player-name" placeholder="Имя" maxlength="20">
-  `;
-  container.appendChild(row);
+  for (let i = 1; i <= 3; i++) {
+    const row = document.createElement('div');
+    row.className = 'player-input-row';
+    row.innerHTML = `
+      <label>Команда ${i}:</label>
+      <input type="text" class="team-name" placeholder="Название" maxlength="20" value="Команда ${i}">
+    `;
+    document.getElementById('teamInputs').appendChild(row);
+  }
 }
 
 function startGame() {
-  const inputs = document.querySelectorAll('.player-name');
+  const inputs = document.querySelectorAll('.team-name');
   const names = [];
   inputs.forEach(inp => {
-    const n = inp.value.trim();
-    if (n) names.push(n);
+    const n = inp.value.trim() || 'Команда';
+    names.push(n);
   });
-  if (names.length < 2) {
-    alert('Нужно минимум 2 игрока!');
-    return;
-  }
-  state.players = names.map(n => ({ name: n, score: 0 }));
+  state.teams = names.map(n => ({ name: n, score: 0 }));
   state.roundIndex = 0;
   startRound();
 }
 
+// ===================== РАУНД =====================
 function startRound() {
   if (state.roundIndex >= ROUNDS.length) {
     renderFinal();
@@ -304,29 +306,30 @@ function startRound() {
   state.board[specCat][round.specCost] = round.specType;
   state.answered = 0;
   state.total = cats.length * round.costs.length;
-  state.turn = 0;
   renderRound();
 }
 
 function renderRound() {
   const round = ROUNDS[state.roundIndex];
   const cats = Object.keys(state.board);
-  const currentPlayer = state.players[state.turn % state.players.length];
 
   let scoresHtml = '';
-  state.players.forEach((p, i) => {
-    const active = i === (state.turn % state.players.length) ? ' active' : '';
-    scoresHtml += `<div class="score-card${active}">${p.name}: <b>${p.score}</b></div>`;
+  state.teams.forEach(t => {
+    const neg = t.score < 0 ? ' negative' : '';
+    scoresHtml += `<div class="score-card${neg}">
+      <div class="team-name">${t.name}</div>
+      <div class="team-score">${t.score}</div>
+    </div>`;
   });
 
   let boardHtml = '';
-  boardHtml += `<div class="board-row" style="grid-template-columns: 120px repeat(${round.costs.length}, 1fr);">`;
+  boardHtml += `<div class="board-row" style="grid-template-columns: 130px repeat(${round.costs.length}, 1fr);">`;
   boardHtml += `<div class="cell category">Категория</div>`;
   round.costs.forEach(c => boardHtml += `<div class="cell category">${c}</div>`);
   boardHtml += `</div>`;
 
   cats.forEach(cat => {
-    boardHtml += `<div class="board-row" style="grid-template-columns: 120px repeat(${round.costs.length}, 1fr);">`;
+    boardHtml += `<div class="board-row" style="grid-template-columns: 130px repeat(${round.costs.length}, 1fr);">`;
     boardHtml += `<div class="cell category">${cat}</div>`;
     round.costs.forEach(c => {
       const val = state.board[cat][c];
@@ -344,115 +347,207 @@ function renderRound() {
   });
 
   app.innerHTML = `
-    <h1>🎬 ${round.name}</h1>
+    <h1>🎄 ${round.name}</h1>
     <div class="scores">${scoresHtml}</div>
-    <div class="turn-info">Ход: ${currentPlayer.name}</div>
+    <div class="hint">👑 Ты — ведущий. Нажми на вопрос, прочитай его вслух, отметь ответ команды.</div>
     <div class="board">${boardHtml}</div>
   `;
 }
 
-// ===================== ИГРОВАЯ ЛОГИКА =====================
+// ===================== ВЫБОР ВОПРОСА =====================
 function chooseCell(category, cost) {
   const val = state.board[category][cost];
   if (val === null || val === false) return;
   state.board[category][cost] = null;
 
-  const currentPlayer = state.players[state.turn % state.players.length];
-
   if (val === 'cat') {
-    playCatInBag(currentPlayer, cost);
+    playCatInBag(cost);
   } else if (val === 'auction') {
-    playAuction(currentPlayer, cost);
+    playAuction(cost);
   } else {
-    playRegular(currentPlayer, category, cost);
+    playRegular(category, cost);
   }
 }
 
-function playRegular(player, category, cost) {
+// ===================== ОБЫЧНЫЙ ВОПРОС =====================
+function playRegular(category, cost) {
   const round = ROUNDS[state.roundIndex];
   const [question, correct] = round.data[category][cost];
-  showQuestionModal({
-    title: `${category} — ${cost}`,
-    question,
-    onAnswer: (ans) => {
-      if (checkAnswer(ans, correct)) {
-        player.score += cost;
-        showResultModal(true, `+${cost} очков`, () => finishQuestion());
-      } else {
-        player.score -= cost;
-        showResultModal(false, `Правильный ответ: ${correct}`, () => finishQuestion());
-      }
-    }
-  });
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>${category} — ${cost} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">👑 Выбери команду, которая отвечает:</div>
+        <div class="team-select">
+          ${state.teams.map((t, i) => `<button onclick="showRegularQuestion(${i}, '${category}', ${cost})">${t.name}</button>`).join('')}
+        </div>
+        <button class="gray" onclick="cancelQuestion('${category}', ${cost})">← Назад к полю</button>
+      </div>
+    </div>
+  `;
 }
 
-function playCatInBag(current, cost) {
+function showRegularQuestion(teamIndex, category, cost) {
+  const round = ROUNDS[state.roundIndex];
+  const [question, correct] = round.data[category][cost];
+  const team = state.teams[teamIndex];
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>${category} — ${cost} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Отвечает: <b>${team.name}</b></div>
+        <button class="blue" onclick="revealRegularAnswer(${teamIndex}, '${category}', ${cost})">👁 ПОКАЗАТЬ ОТВЕТ</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+      </div>
+    </div>
+  `;
+}
+
+function revealRegularAnswer(teamIndex, category, cost) {
+  const round = ROUNDS[state.roundIndex];
+  const [question, correct] = round.data[category][cost];
+  const team = state.teams[teamIndex];
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>${category} — ${cost} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Отвечает: <b>${team.name}</b></div>
+        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
+        <button class="green" onclick="awardPoints(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
+        <button class="red" onclick="penaltyPoints(${teamIndex}, ${cost})">❌ Неверно (−${cost})</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== КОТ В МЕШКЕ =====================
+function playCatInBag(cost) {
   const [question, correct] = randomChoice(SPECIAL_CAT);
-  const opponents = state.players.filter(p => p.name !== current.name);
-  const target = randomChoice(opponents);
 
-  showInfoModal(
-    "🐱 КОТ В МЕШКЕ!",
-    `Вопрос передаётся игроку: <b>${target.name}</b>`,
-    () => {
-      showQuestionModal({
-        title: `Кот в мешке (${target.name})`,
-        question,
-        onAnswer: (ans) => {
-          if (checkAnswer(ans, correct)) {
-            target.score += cost;
-            showResultModal(true, `${target.name} получает +${cost}`, () => finishQuestion());
-          } else {
-            target.score -= cost;
-            showResultModal(false, `Правильный ответ: ${correct}. ${target.name} теряет ${cost}`, () => finishQuestion());
-          }
-        }
-      });
-    }
-  );
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🐱 КОТ В МЕШКЕ — ${cost} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Выбери команду, которой передаётся вопрос:</div>
+        <div class="team-select">
+          ${state.teams.map((t, i) => `<button onclick="showCatQuestion(${i}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
+        </div>
+        <button class="gray" onclick="finishQuestion()">← Назад к полю</button>
+      </div>
+    </div>
+  `;
 }
 
-function playAuction(current, cost) {
-  const [question, correct] = randomChoice(SPECIAL_AUCTION);
-  const bids = {};
-  let bidIndex = 0;
+function showCatQuestion(teamIndex, cost, question, correct) {
+  const team = state.teams[teamIndex];
 
-  function askBid() {
-    if (bidIndex >= state.players.length) {
-      let winnerName = null, winBid = -1;
-      for (const p of state.players) {
-        if (bids[p.name] > winBid) { winBid = bids[p.name]; winnerName = p.name; }
-      }
-      const winner = state.players.find(p => p.name === winnerName);
-      showQuestionModal({
-        title: `🔨 Аукцион — победил ${winner.name} (ставка ${winBid})`,
-        question,
-        onAnswer: (ans) => {
-          if (checkAnswer(ans, correct)) {
-            winner.score += winBid;
-            showResultModal(true, `${winner.name} получает +${winBid}`, () => finishQuestion());
-          } else {
-            winner.score -= winBid;
-            showResultModal(false, `Правильный ответ: ${correct}. ${winner.name} теряет ${winBid}`, () => finishQuestion());
-          }
-        }
-      });
-      return;
-    }
-    const p = state.players[bidIndex];
-    const maxBid = Math.max(cost, p.score);
-    showBidModal(p, cost, maxBid, (bid) => {
-      bids[p.name] = bid;
-      bidIndex++;
-      askBid();
-    });
-  }
-  showInfoModal("🔨 АУКЦИОН!", `${question}<br><br>Игроки делают ставки...`, askBid);
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🐱 Кот в мешке — ${cost} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Отвечает: <b>${team.name}</b></div>
+        <button class="blue" onclick="revealCatAnswer(${teamIndex}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">👁 ПОКАЗАТЬ ОТВЕТ</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+      </div>
+    </div>
+  `;
+}
+
+function revealCatAnswer(teamIndex, cost, question, correct) {
+  const team = state.teams[teamIndex];
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🐱 Кот в мешке — ${cost} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Отвечает: <b>${team.name}</b></div>
+        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
+        <button class="green" onclick="awardPoints(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
+        <button class="red" onclick="penaltyPoints(${teamIndex}, ${cost})">❌ Неверно (−${cost})</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== АУКЦИОН =====================
+function playAuction(cost) {
+  const [question, correct] = randomChoice(SPECIAL_AUCTION);
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🔨 АУКЦИОН — ${cost} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Команды называют ставки вслух. Введи победившую ставку и выбери команду:</div>
+        <input type="number" id="auctionBid" value="${cost}" min="${cost}" style="width:100%;padding:12px;font-size:1.1em;border-radius:8px;border:2px solid #0f3460;background:#0f3460;color:white;text-align:center;margin-bottom:15px;">
+        <div class="team-select">
+          ${state.teams.map((t, i) => `<button onclick="showAuctionQuestion(${i}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
+        </div>
+        <button class="gray" onclick="finishQuestion()">← Назад к полю</button>
+      </div>
+    </div>
+  `;
+}
+
+function showAuctionQuestion(teamIndex, question, correct) {
+  const team = state.teams[teamIndex];
+  const bid = parseInt(document.getElementById('auctionBid').value) || 0;
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🔨 Аукцион — ${bid} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Отвечает: <b>${team.name}</b> (ставка ${bid})</div>
+        <button class="blue" onclick="revealAuctionAnswer(${teamIndex}, ${bid}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">👁 ПОКАЗАТЬ ОТВЕТ</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+      </div>
+    </div>
+  `;
+}
+
+function revealAuctionAnswer(teamIndex, bid, question, correct) {
+  const team = state.teams[teamIndex];
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🔨 Аукцион — ${bid} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Отвечает: <b>${team.name}</b> (ставка ${bid})</div>
+        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
+        <button class="green" onclick="awardPoints(${teamIndex}, ${bid})">✅ Верно (+${bid})</button>
+        <button class="red" onclick="penaltyPoints(${teamIndex}, ${bid})">❌ Неверно (−${bid})</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== НАЧИСЛЕНИЕ =====================
+function awardPoints(teamIndex, cost) {
+  state.teams[teamIndex].score += cost;
+  finishQuestion();
+}
+
+function penaltyPoints(teamIndex, cost) {
+  state.teams[teamIndex].score -= cost;
+  finishQuestion();
 }
 
 function finishQuestion() {
   state.answered++;
-  state.turn++;
   if (state.answered >= state.total) {
     state.roundIndex++;
     startRound();
@@ -461,151 +556,162 @@ function finishQuestion() {
   }
 }
 
-// ===================== ФИНАЛ =====================
-function renderFinal() {
-  const [question, correct] = FINAL_QUESTION;
-  const bids = {};
-  let bidIndex = 0;
-
-  function askBids() {
-    if (bidIndex >= state.players.length) {
-      let answerIndex = 0;
-      function askAnswers() {
-        if (answerIndex >= state.players.length) {
-          state.players.forEach(p => {
-            const ans = bids[p.name].answer || '';
-            if (checkAnswer(ans, correct)) {
-              p.score += bids[p.name].bid;
-            } else {
-              p.score -= bids[p.name].bid;
-            }
-          });
-          showFinalResults();
-          return;
-        }
-        const p = state.players[answerIndex];
-        showQuestionModal({
-          title: `Финал — ${p.name}`,
-          question,
-          onAnswer: (ans) => {
-            bids[p.name].answer = ans;
-            answerIndex++;
-            askAnswers();
-          }
-        });
-      }
-      askAnswers();
-      return;
-    }
-    const p = state.players[bidIndex];
-    showBidModal(p, 0, Math.max(0, p.score), (bid) => {
-      bids[p.name] = { bid };
-      bidIndex++;
-      askBids();
-    });
-  }
-
-  showInfoModal("🏆 ФИНАЛ", `Вопрос: <b>${question}</b><br><br>Игроки делают ставки...`, askBids);
+function cancelQuestion(category, cost) {
+  state.board[category][cost] = true;
+  renderRound();
 }
 
+// ===================== ФИНАЛ (ВСЕ 3 КОМАНДЫ) =====================
+function renderFinal() {
+  const [question, correct] = FINAL_QUESTION;
+  // Инициализируем финал
+  state.finalPhase = 'bid';
+  state.finalBids = {};
+  state.finalTeamIndex = 0;
+
+  showFinalIntro(question, correct);
+}
+
+function showFinalIntro(question, correct) {
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🏆 ФИНАЛ</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">👑 Сейчас каждая команда по очереди сделает ставку, затем ответит на этот вопрос.</div>
+        <button class="blue" onclick="startFinalBids('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">НАЧАТЬ СТАВКИ</button>
+      </div>
+    </div>
+  `;
+}
+
+function startFinalBids(question, correct) {
+  state.finalTeamIndex = 0;
+  showFinalBid(question, correct);
+}
+
+function showFinalBid(question, correct) {
+  const idx = state.finalTeamIndex;
+  const team = state.teams[idx];
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🏆 Ставка — ${team.name}</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Баланс: <b>${team.score}</b><br>Введи ставку (от 0 до ${Math.max(0, team.score)}):</div>
+        <input type="number" id="finalBid" value="0" min="0" max="${Math.max(0, team.score)}" style="width:100%;padding:12px;font-size:1.1em;border-radius:8px;border:2px solid #0f3460;background:#0f3460;color:white;text-align:center;margin-bottom:15px;">
+        <button class="blue" onclick="saveFinalBid('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">СОХРАНИТЬ СТАВКУ</button>
+      </div>
+    </div>
+  `;
+}
+
+function saveFinalBid(question, correct) {
+  const idx = state.finalTeamIndex;
+  const team = state.teams[idx];
+  const input = document.getElementById('finalBid');
+  let bid = parseInt(input.value) || 0;
+  if (bid < 0) bid = 0;
+  if (bid > team.score) bid = Math.max(0, team.score);
+
+  state.finalBids[team.name] = bid;
+  state.finalTeamIndex++;
+
+  if (state.finalTeamIndex < state.teams.length) {
+    showFinalBid(question, correct);
+  } else {
+    // Все ставки сделаны — начинаем ответы
+    state.finalTeamIndex = 0;
+    showFinalAnswerIntro(question, correct);
+  }
+}
+
+function showFinalAnswerIntro(question, correct) {
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🏆 ФИНАЛ — ОТВЕТЫ</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Все ставки сделаны. Теперь каждая команда по очереди отвечает.</div>
+        <button class="blue" onclick="startFinalAnswers('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">НАЧАТЬ ОТВЕТЫ</button>
+      </div>
+    </div>
+  `;
+}
+
+function startFinalAnswers(question, correct) {
+  state.finalTeamIndex = 0;
+  showFinalAnswerQuestion(question, correct);
+}
+
+function showFinalAnswerQuestion(question, correct) {
+  const idx = state.finalTeamIndex;
+  const team = state.teams[idx];
+  const bid = state.finalBids[team.name] || 0;
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🏆 Отвечает — ${team.name}</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Ставка: <b>${bid}</b></div>
+        <button class="blue" onclick="revealFinalAnswer('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">👁 ПОКАЗАТЬ ОТВЕТ</button>
+      </div>
+    </div>
+  `;
+}
+
+function revealFinalAnswer(question, correct) {
+  const idx = state.finalTeamIndex;
+  const team = state.teams[idx];
+  const bid = state.finalBids[team.name] || 0;
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🏆 Отвечает — ${team.name}</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Ставка: <b>${bid}</b></div>
+        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
+        <button class="green" onclick="finalAward(${idx}, ${bid})">✅ Верно (+${bid})</button>
+        <button class="red" onclick="finalPenalty(${idx}, ${bid})">❌ Неверно (−${bid})</button>
+      </div>
+    </div>
+  `;
+}
+
+function finalAward(idx, bid) {
+  state.teams[idx].score += bid;
+  nextFinalAnswer();
+}
+
+function finalPenalty(idx, bid) {
+  state.teams[idx].score -= bid;
+  nextFinalAnswer();
+}
+
+function nextFinalAnswer() {
+  state.finalTeamIndex++;
+  if (state.finalTeamIndex < state.teams.length) {
+    const [question, correct] = FINAL_QUESTION;
+    showFinalAnswerQuestion(question, correct);
+  } else {
+    showFinalResults();
+  }
+}
+
+// ===================== ИТОГИ =====================
 function showFinalResults() {
-  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
   let html = '<h2>🏆 ИТОГИ ИГРЫ</h2>';
-  sorted.forEach((p, i) => {
-    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
-    html += `<div style="font-size:1.3em;margin:10px 0;${i===0?'color:#ffd700;font-weight:bold;':''}">${medal} ${p.name}: ${p.score}</div>`;
+  sorted.forEach((t, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
+    html += `<div style="font-size:1.4em;margin:12px 0;${i===0?'color:#ffd700;font-weight:bold;':''}">${medal} ${t.name}: ${t.score}</div>`;
   });
   html += `<div style="margin-top:20px;font-size:1.5em;color:#e94560;font-weight:bold;">Победитель: ${sorted[0].name}!</div>`;
   html += `<button onclick="location.reload()" style="margin-top:20px;">Играть снова</button>`;
   app.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
-}
-
-// ===================== МОДАЛЬНЫЕ ОКНА =====================
-function showQuestionModal({ title, question, onAnswer }) {
-  app.innerHTML = `
-    <div class="modal-overlay">
-      <div class="modal">
-        <h2>${title}</h2>
-        <div class="question-text">${question}</div>
-        <input type="text" id="answerInput" placeholder="Ваш ответ..." autofocus>
-        <button onclick="submitAnswer()">ОТВЕТИТЬ</button>
-      </div>
-    </div>
-  `;
-  window._onAnswer = onAnswer;
-  setTimeout(() => document.getElementById('answerInput').focus(), 50);
-  document.getElementById('answerInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') submitAnswer();
-  });
-}
-
-function submitAnswer() {
-  const ans = document.getElementById('answerInput').value;
-  if (window._onAnswer) window._onAnswer(ans);
-}
-
-function showResultModal(correct, message, onClose) {
-  const cls = correct ? 'result-correct' : 'result-wrong';
-  const icon = correct ? '✅' : '❌';
-  app.innerHTML = `
-    <div class="modal-overlay">
-      <div class="modal">
-        <div class="${cls}">${icon} ${message}</div>
-        <button onclick="closeResult()">ПРОДОЛЖИТЬ</button>
-      </div>
-    </div>
-  `;
-  window._onCloseResult = onClose;
-}
-
-function closeResult() {
-  if (window._onCloseResult) window._onCloseResult();
-}
-
-function showInfoModal(title, text, onClose) {
-  app.innerHTML = `
-    <div class="modal-overlay">
-      <div class="modal">
-        <h2>${title}</h2>
-        <div class="question-text">${text}</div>
-        <button onclick="closeInfo()">ПРОДОЛЖИТЬ</button>
-      </div>
-    </div>
-  `;
-  window._onCloseInfo = onClose;
-}
-
-function closeInfo() {
-  if (window._onCloseInfo) window._onCloseInfo();
-}
-
-function showBidModal(player, minBid, maxBid, onBid) {
-  app.innerHTML = `
-    <div class="modal-overlay">
-      <div class="modal">
-        <h2>Ставка — ${player.name}</h2>
-        <div class="question-text">Баланс: ${player.score}<br>Диапазон ставки: ${minBid} – ${maxBid}</div>
-        <input type="number" id="bidInput" value="${minBid}" min="${minBid}" max="${maxBid}" autofocus>
-        <button onclick="submitBid()">СДЕЛАТЬ СТАВКУ</button>
-      </div>
-    </div>
-  `;
-  window._onBid = onBid;
-  window._bidMin = minBid;
-  window._bidMax = maxBid;
-  setTimeout(() => document.getElementById('bidInput').focus(), 50);
-  document.getElementById('bidInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') submitBid();
-  });
-}
-
-function submitBid() {
-  const input = document.getElementById('bidInput');
-  let val = parseInt(input.value);
-  if (isNaN(val)) val = window._bidMin;
-  if (val < window._bidMin) val = window._bidMin;
-  if (val > window._bidMax) val = window._bidMax;
-  if (window._onBid) window._onBid(val);
 }
 
 // ===================== СТАРТ =====================
