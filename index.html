@@ -118,33 +118,51 @@
     border: 3px solid #ffd700; color: #fff;
     font-size: 1.5em; cursor: pointer;
     box-shadow: 0 0 25px rgba(255,215,0,0.8), 0 0 50px rgba(37,99,235,0.5);
-    transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s ease; display: flex; align-items: center; justify-content: center;
   }
-  .music-btn:hover { transform: scale(1.12); box-shadow: 0 0 40px rgba(255,215,0,1); }
-  .music-btn.playing { background: linear-gradient(135deg, #2563eb, #dc2626); }
+  .music-btn:hover { transform: scale(1.12) rotate(8deg); box-shadow: 0 0 40px rgba(255,215,0,1); }
+  .music-btn:active { transform: scale(0.95); }
+  .music-btn.playing {
+    background: linear-gradient(135deg, #2563eb, #dc2626);
+    animation: pulseBtn 1.2s infinite ease-in-out;
+  }
+  @keyframes pulseBtn {
+    0%, 100% { box-shadow: 0 0 25px rgba(255,215,0,0.8); }
+    50% { box-shadow: 0 0 55px rgba(255,215,0,1); }
+  }
 
   .container { max-width: 1150px; margin: 0 auto; position: relative; z-index: 2; padding: 80px 60px; }
 
   h1 {
     text-align: center; font-size: 2.3em; color: #fff6b0;
     text-shadow: 0 0 12px #ffd700, 0 0 35px #ff4d4d, 0 0 70px #3b82f6;
-    margin-bottom: 6px; animation: titleGlow 3s infinite ease-in-out;
+    margin-bottom: 6px;
+    animation: titleGlow 3s infinite ease-in-out, fadeInUp 0.7s ease both;
     letter-spacing: 1px;
   }
   @keyframes titleGlow {
     0%, 100% { text-shadow: 0 0 12px #ffd700, 0 0 35px #ff4d4d, 0 0 70px #3b82f6; }
     50% { text-shadow: 0 0 24px #ffd700, 0 0 55px #ff4d4d, 0 0 100px #60a5fa; }
   }
-  .subtitle { text-align: center; color: #dbeafe; margin-bottom: 18px; font-size: 1.05em; font-weight: 600; }
+  .subtitle {
+    text-align: center; color: #dbeafe; margin-bottom: 18px;
+    font-size: 1.05em; font-weight: 600; animation: fadeInUp 0.8s ease both;
+  }
 
-  /* ===== КАРТОЧКИ КОМАНД — УВЕЛИЧЕНЫ ===== */
+  /* ===== КАРТОЧКИ КОМАНД ===== */
   .scores { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
   .score-card {
     background: linear-gradient(135deg, #1d4ed8 0%, #dc2626 100%);
     padding: 12px 22px; border-radius: 14px;
     border: 3px solid #ffd700; font-size: 1.15em; min-width: 170px; text-align: center;
     box-shadow: 0 0 22px rgba(255,215,0,0.55), inset 0 0 10px rgba(255,255,255,0.15);
+    animation: cardPop 0.5s ease both;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
+  .score-card:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 35px rgba(255,215,0,0.85); }
+  .score-card:nth-child(1) { animation-delay: 0.1s; }
+  .score-card:nth-child(2) { animation-delay: 0.2s; }
+  .score-card:nth-child(3) { animation-delay: 0.3s; }
   .score-card .team-name {
     color: #fff6b0; font-weight: bold; font-size: 1.15em;
     text-shadow: 0 0 10px rgba(255,215,0,0.85);
@@ -154,50 +172,62 @@
     text-shadow: 0 0 10px rgba(255,255,255,0.7);
   }
   .score-card.negative { border-color: #ff6b6b; box-shadow: 0 0 22px rgba(255,107,107,0.8); }
+  @keyframes cardPop {
+    0% { opacity: 0; transform: scale(0.7) translateY(20px); }
+    70% { transform: scale(1.05) translateY(0); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
 
   /* ===== ТАБЛИЦА ===== */
   .board { display: grid; gap: 8px; margin-bottom: 22px; }
   .board-row { display: grid; gap: 8px; }
   .cell {
-    padding: 20px 6px; text-align: center; font-weight: bold;
-    border-radius: 12px; cursor: pointer; transition: all 0.25s;
-    font-size: 1.5em; border: none; color: white;
+    padding: 18px 5px; text-align: center; font-weight: bold;
+    border-radius: 11px; cursor: pointer; transition: all 0.25s ease;
+    font-size: 1.35em; border: none; color: white;
+    animation: cellAppear 0.45s ease both;
   }
-  /* Названия категорий — увеличены */
   .cell.category {
     background: linear-gradient(135deg, #1e40af, #2563eb);
-    cursor: default; font-size: 1.3em;
+    cursor: default; font-size: 1.17em;
     border: 2px solid #ffd700; box-shadow: 0 0 12px rgba(255,215,0,0.5);
   }
   .cell.question {
     background: linear-gradient(135deg, #991b1b, #ef4444);
-    font-size: 1.65em; border: 2px solid #ffd700;
+    font-size: 1.48em; border: 2px solid #ffd700;
     box-shadow: 0 0 15px rgba(239,68,68,0.7);
   }
   .cell.question:hover {
     background: linear-gradient(135deg, #ef4444, #f87171);
-    transform: scale(1.08); box-shadow: 0 0 30px rgba(239,68,68,1);
+    transform: scale(1.08) translateY(-3px); box-shadow: 0 0 35px rgba(239,68,68,1);
   }
+  .cell.question:active { transform: scale(0.97); }
   .cell.cat-bag {
     background: linear-gradient(135deg, #b91c1c, #f59e0b);
     border: 2px solid #fff; box-shadow: 0 0 15px rgba(245,158,11,0.8);
-    font-size: 1.65em;
+    font-size: 1.48em;
   }
-  .cell.cat-bag:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(245,158,11,1); }
+  .cell.cat-bag:hover { transform: scale(1.08) translateY(-3px) rotate(-3deg); box-shadow: 0 0 35px rgba(245,158,11,1); }
   .cell.auction {
     background: linear-gradient(135deg, #1e3a8a, #6366f1);
     border: 2px solid #ffd700; box-shadow: 0 0 15px rgba(99,102,241,0.8);
-    font-size: 1.65em;
+    font-size: 1.48em;
   }
-  .cell.auction:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(99,102,241,1); }
-  .cell.used { background: #111827; color: #4b5563; cursor: default; border: 1px solid #374151; font-size: 1.2em; }
+  .cell.auction:hover { transform: scale(1.08) translateY(-3px) rotate(3deg); box-shadow: 0 0 35px rgba(99,102,241,1); }
+  .cell.used { background: #111827; color: #4b5563; cursor: default; border: 1px solid #374151; font-size: 1.08em; }
   .cell.used:hover { transform: none; box-shadow: none; }
+  @keyframes cellAppear {
+    0% { opacity: 0; transform: scale(0.8) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
 
+  /* ===== МОДАЛКИ ===== */
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(5,8,20,0.9); display: flex; align-items: center;
     justify-content: center; z-index: 100; padding: 15px; overflow-y: auto;
     backdrop-filter: blur(6px);
+    animation: fadeIn 0.25s ease both;
   }
   .modal {
     background: linear-gradient(135deg, #1e3a8a 0%, #7f1d1d 100%);
@@ -205,29 +235,33 @@
     padding: 28px; max-width: 760px; width: 100%;
     box-shadow: 0 0 80px rgba(255,215,0,0.7), inset 0 0 40px rgba(0,0,0,0.35);
     margin: auto;
+    animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
   .modal h2 {
     color: #fff6b0; margin-bottom: 15px; text-align: center; font-size: 1.6em;
     text-shadow: 0 0 12px rgba(255,215,0,0.9);
+    animation: fadeInUp 0.4s ease both;
   }
   .modal .question-text {
     font-size: 1.85em; margin-bottom: 22px; line-height: 1.45;
     text-align: center; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    animation: fadeInUp 0.5s ease both;
   }
-  /* ===== КНОПКИ ДЕЙСТВИЙ — УМЕНЬШЕНЫ ===== */
   .modal button {
     width: 100%; padding: 8px; font-size: 0.85em; font-weight: bold;
     background: linear-gradient(135deg, #b91c1c, #ef4444);
     color: white; border: 2px solid #ffd700; border-radius: 10px;
-    cursor: pointer; transition: all 0.2s; margin-bottom: 6px;
+    cursor: pointer; transition: all 0.2s ease; margin-bottom: 6px;
     box-shadow: 0 3px 12px rgba(239,68,68,0.5);
+    animation: fadeInUp 0.4s ease both;
   }
-  .modal button:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(239,68,68,0.8); }
+  .modal button:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 22px rgba(239,68,68,0.9); }
+  .modal button:active { transform: scale(0.97); }
   .modal button.green {
     background: linear-gradient(135deg, #2563eb, #3b82f6);
     border-color: #fff; box-shadow: 0 3px 12px rgba(59,130,246,0.5);
   }
-  .modal button.green:hover { box-shadow: 0 5px 18px rgba(59,130,246,0.9); }
+  .modal button.green:hover { box-shadow: 0 6px 22px rgba(59,130,246,0.95); }
   .modal button.red {
     background: linear-gradient(135deg, #991b1b, #dc2626);
     border-color: #fca5a5;
@@ -236,7 +270,7 @@
     background: linear-gradient(135deg, #1e40af, #3b82f6);
     border-color: #93c5fd; box-shadow: 0 3px 12px rgba(37,99,235,0.5);
   }
-  .modal button.blue:hover { box-shadow: 0 5px 18px rgba(37,99,235,0.9); }
+  .modal button.blue:hover { box-shadow: 0 6px 22px rgba(37,99,235,0.95); }
   .modal button.gray {
     background: linear-gradient(135deg, #374151, #6b7280);
     border-color: #9ca3af; box-shadow: 0 3px 12px rgba(0,0,0,0.4);
@@ -251,7 +285,8 @@
   }
   .team-select button:hover {
     background: linear-gradient(135deg, #2563eb, #60a5fa);
-    box-shadow: 0 0 22px rgba(255,215,0,0.8);
+    box-shadow: 0 0 25px rgba(255,215,0,0.9);
+    transform: translateY(-2px) scale(1.02);
   }
 
   .setup { text-align: center; padding: 30px 15px; }
@@ -260,25 +295,36 @@
     width: 280px; border-radius: 12px; border: 2px solid #3b82f6;
     background: rgba(30, 64, 175, 0.45); color: white; text-align: center;
     box-shadow: inset 0 0 12px rgba(0,0,0,0.3);
+    transition: all 0.25s ease;
   }
-  .setup input:focus { outline: none; border-color: #ffd700; box-shadow: 0 0 18px rgba(255,215,0,0.7); }
+  .setup input:focus { outline: none; border-color: #ffd700; box-shadow: 0 0 20px rgba(255,215,0,0.8); transform: scale(1.03); }
   .setup button {
     padding: 14px 40px; font-size: 1.2em; font-weight: bold;
     background: linear-gradient(135deg, #b91c1c, #ef4444);
     color: white; border: 3px solid #ffd700; border-radius: 14px;
-    cursor: pointer; margin-top: 22px; transition: all 0.2s;
+    cursor: pointer; margin-top: 22px; transition: all 0.25s ease;
     box-shadow: 0 0 25px rgba(255,215,0,0.6);
+    animation: pulseStart 2s infinite ease-in-out;
   }
-  .setup button:hover { transform: scale(1.05); box-shadow: 0 0 45px rgba(255,215,0,1); }
+  .setup button:hover { transform: scale(1.07) translateY(-2px); box-shadow: 0 0 50px rgba(255,215,0,1); }
+  .setup button:active { transform: scale(0.96); }
+  @keyframes pulseStart {
+    0%, 100% { box-shadow: 0 0 25px rgba(255,215,0,0.6); }
+    50% { box-shadow: 0 0 45px rgba(255,215,0,0.95); }
+  }
   .player-input-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
   .player-input-row label { width: 110px; text-align: right; color: #dbeafe; font-weight: 600; font-size: 0.95em; }
   .hint { text-align: center; color: #dbeafe; font-size: 0.95em; margin-bottom: 15px; }
 
+  @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
+  @keyframes modalPop { 0% { opacity: 0; transform: scale(0.8) translateY(30px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+
   @media (max-width: 600px) {
     h1 { font-size: 1.55em; }
-    .cell { padding: 12px 3px; font-size: 1.15em; }
-    .cell.category { font-size: 0.95em; }
-    .cell.question { font-size: 1.25em; }
+    .cell { padding: 12px 3px; font-size: 1.05em; }
+    .cell.category { font-size: 0.9em; }
+    .cell.question { font-size: 1.15em; }
     .score-card { font-size: 0.9em; padding: 8px 12px; min-width: 120px; }
     .score-card .team-name { font-size: 1em; }
     .modal .question-text { font-size: 1.35em; }
@@ -298,19 +344,16 @@
 </head>
 <body>
 
-<!-- Цветные гирлянды -->
 <div class="garland-top" id="garlandTop"></div>
 <div class="garland-bottom" id="garlandBottom"></div>
 <div class="garland-left" id="garlandLeft"></div>
 <div class="garland-right" id="garlandRight"></div>
 
-<!-- Белая гирлянда «роса» -->
 <div class="frost-top" id="frostTop"></div>
 <div class="frost-bottom" id="frostBottom"></div>
 <div class="frost-left" id="frostLeft"></div>
 <div class="frost-right" id="frostRight"></div>
 
-<!-- Мишура -->
 <div class="tinsel tl">🎀✨🎀</div>
 <div class="tinsel tr">🎀✨🎀</div>
 <div class="tinsel bl">🎀✨🎀</div>
@@ -318,10 +361,8 @@
 <div class="tinsel top">✨ 🎄 ✨ 🎄 ✨</div>
 <div class="tinsel bottom">✨ 🎄 ✨ 🎄 ✨</div>
 
-<!-- Кнопка музыки -->
 <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Включить/выключить музыку">🎵</button>
 
-<!-- Снег -->
 <div id="snowContainer"></div>
 
 <div class="container" id="app"></div>
@@ -442,23 +483,23 @@ const ROUNDS = [
     specType: "cat", specCost: 300,
     data: {
       "🎄 Новый год": {
-        100: ["Какого числа отмечают Новый год в России?", "31 декабря"],
-        200: ["Кто главный Дед Мороз страны?", "Дед Мороз"],
-        300: ["Как называется главный новогодний салат?", "Оливье"],
+        100: ["В какой стране впервые начали украшать ёлку на Новый год?", "В Германии"],
+        200: ["Кто официально считается главным Дедом Морозом России?", "Дед Мороз"],
+        300: ["Как называется главный новогодний салат в России?", "Оливье"],
         400: ["В каком городе находится резиденция Деда Мороза?", "Великий Устюг"],
-        500: ["Сколько раз бьют куранты в новогоднюю ночь?", "12"],
+        500: ["Сколько ударов курантов традиционно слушают в новогоднюю ночь?", "12"],
       },
       "🍊 Еда и напитки": {
         100: ["Какой фрукт — символ Нового года?", "Мандарин"],
         200: ["Что традиционно пьют на брудершафт?", "Шампанское"],
         300: ["Какой напиток делают из мёда и специй?", "Сбитень"],
-        400: ["Как называется закуска из селёдки под шубой?", "Селёдка под шубой"],
+        400: ["Какое блюдо готовят из слоёв овощей и майонеза?", "Селёдка под шубой"],
         500: ["Из какой страны пришла традиция есть оливье?", "Франция"],
       },
       "❄️ Зима": {
         100: ["Как называется зимний праздник 7 января?", "Рождество"],
         200: ["Какой месяц открывает зиму?", "Декабрь"],
-        300: ["Что падает с неба зимой?", "Снег"],
+        300: ["Как называется явление, когда снег тает и снова замерзает?", "Гололедица"],
         400: ["Как называют сильный снегопад?", "Метель (вьюга)"],
         500: ["Какой день самый короткий в году?", "21 декабря (зимнее солнцестояние)"],
       },
@@ -478,14 +519,14 @@ const ROUNDS = [
     data: {
       "🎅 Традиции": {
         200: ["Что запускают в небо в новогоднюю ночь?", "Фейерверк"],
-        400: ["Как называется украшение на ёлку в виде шара?", "Ёлочный шар"],
-        600: ["Сколько ударов курантов загадывают желание?", "12"],
-        800: ["Что нужно сделать под бой курантов?", "Загадать желание"],
-        1000: ["Как называется традиционный новогодний напиток в США?", "Яичный ног"],
+        400: ["Из какого материала чаще всего делают ёлочные игрушки в СССР?", "Стекло"],
+        600: ["Что принято делать под бой курантов?", "Загадывать желание"],
+        800: ["Какого числа отмечают Старый Новый год?", "14 января"],
+        1000: ["Какой город официально считается родиной Снегурочки?", "Кострома"],
       },
       "🌍 Мир": {
         200: ["В какой стране Новый год встречают 1 января?", "В России (и многих других)"],
-        400: ["Какой год по восточному календарю наступает?", "Год Змеи (2025)"],
+        400: ["Какой год по восточному календарю был в 2025 году?", "Год Змеи"],
         600: ["В какой стране вместо Деда Мороза — Санта-Клаус?", "В США"],
         800: ["Как называется испанская традиция есть 12 виноградин?", "12 виноградин"],
         1000: ["В какой стране Новый год встречают в сентябре?", "В Израиле (Рош ха-Шана)"],
@@ -493,14 +534,14 @@ const ROUNDS = [
       "🔬 Наука": {
         200: ["Какой газ мы выдыхаем?", "Углекислый газ (CO₂)"],
         400: ["Сколько костей у взрослого человека?", "206"],
-        600: ["Какая планета самая горячая в Солнечной системе?", "Венера"],
-        800: ["Что измеряет термометр?", "Температуру"],
+        600: ["Какая планета вращается «на боку»?", "Уран"],
+        800: ["Сколько сердец у осьминога?", "3"],
         1000: ["Что тяжелее: килограмм железа или килограмм ваты?", "Одинаково"],
       },
       "💑 Мы": {
         200: ["Дата свадьбы Ани и Славы?", "22 февраля 2022 года"],
         400: ["Сколько лет суммарно всем членам семьи младших Суворовых?", "55"],
-        600: ["Кто из нас сжечь присутствующих встретился самым первым?", "Ирина и Паша"],
+        600: ["Кто из здесь присутствующих встретились самыми первыми?", "Ирина и Паша"],
         800: ["На какой остров Аня и Слава планируют слетать в апреле 2027 года?", "Пхукет"],
         1000: ["Кто из здесь присутствующих посетил больше всего стран?", "Саша"],
       },
@@ -511,26 +552,26 @@ const ROUNDS = [
     costs: [300, 600, 900, 1200, 1500],
     specType: "cat", specCost: 900,
     data: {
-      "🧠 Загадки": {
-        300: ["Что за звездочка такая на пальто и на платке?", "Снежинка"],
-        600: ["Зимой и летом одним цветом?", "Ёлка"],
-        900: ["Без рук, без ног, а ворота открывает?", "Ветер"],
-        1200: ["Что растёт вверх ногами?", "Сосулька"],
-        1500: ["Что за обедом всего нужнее?", "Рот"],
+      "🐉 Восточный календарь": {
+        300: ["Сколько животных в восточном календаре?", "12"],
+        600: ["Какое животное в восточном календаре считается символом трудолюбия?", "Бык (Вол)"],
+        900: ["Какой год по восточному календарю наступает в 2027 году?", "Год Козы (Овцы)"],
+        1200: ["Какое животное в восточном календаре символизирует мудрость?", "Змея"],
+        1500: ["Какой год был в 2024 году по восточному календарю?", "Год Дракона"],
       },
       "🌍 География": {
         300: ["Самая длинная река в мире?", "Нил (или Амазонка)"],
         600: ["Какой океан самый большой?", "Тихий"],
-        900: ["Столица Франции?", "Париж"],
+        900: ["Какое море самое солёное?", "Мёртвое море"],
         1200: ["Сколько материков на Земле?", "6 (или 7)"],
         1500: ["Какой остров самый большой в мире?", "Гренландия"],
       },
       "😄 Юмор": {
         300: ["Что можно приготовить, но нельзя съесть?", "Уроки"],
-        600: ["Какой рукой лучше размешивать чай?", "Ложкой"],
+        600: ["Какая птица не летает, но быстро бегает?", "Страус"],
         900: ["У кого есть шапка без головы и нога без сапога?", "Гриб"],
         1200: ["Что бьют, а оно не плачет?", "Барабан"],
-        1500: ["Что за обедом всего нужнее?", "Рот"],
+        1500: ["Какое слово всегда пишется неправильно?", "Неправильно"],
       },
       "🎲 Разное": {
         300: ["Сколько дней в году?", "365 (366)"],
@@ -543,6 +584,7 @@ const ROUNDS = [
   }
 ];
 
+// Уникальные спецвопросы (без дублей)
 const SPECIAL_CAT = [
   ["Что находится между горой и долиной?", "Буква И"],
   ["Какое слово всегда звучит неверно?", "Неверно"],
@@ -550,9 +592,9 @@ const SPECIAL_CAT = [
 ];
 
 const SPECIAL_AUCTION = [
-  ["Какой рукой лучше размешивать чай?", "Ложкой"],
-  ["Что можно приготовить, но нельзя съесть?", "Уроки"],
-  ["У кого есть шапка без головы и нога без сапога?", "Гриб"],
+  ["Сколько концов у одной палки?", "2"],
+  ["Сколько дней в неделе?", "7"],
+  ["Какого цвета шуба Деда Мороза?", "Красная (или синяя)"],
 ];
 
 const FINAL_QUESTION = ["Сколько пятниц будет в наступающем 2027 году?", "53"];
@@ -662,7 +704,6 @@ function renderRound() {
     boardHtml += `</div>`;
   });
 
-  // Убрали надпись-правило (hint)
   app.innerHTML = `
     <h1>🎄 ${round.name}</h1>
     <div class="scores">${scoresHtml}</div>
