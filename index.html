@@ -3,117 +3,424 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Своя игра — Новогодний стол</title>
+<title>Новогодние семейные посиделки</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(135deg, #0b1a2e 0%, #1a2f4a 100%);
+    background: radial-gradient(ellipse at top, #1e6b4a 0%, #0f3d2e 55%, #082018 100%);
     color: white; min-height: 100vh; padding: 15px;
+    position: relative; overflow-x: hidden;
   }
-  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ===== ЦВЕТНАЯ ГИРЛЯНДА ===== */
+  .garland-top, .garland-bottom {
+    position: fixed; left: 0; right: 0; height: 42px;
+    z-index: 50; pointer-events: none;
+    display: flex; justify-content: space-around; align-items: center;
+  }
+  .garland-top { top: 0; }
+  .garland-bottom { bottom: 0; }
+  .garland-left, .garland-right {
+    position: fixed; top: 0; bottom: 0; width: 42px;
+    z-index: 50; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-around; align-items: center;
+  }
+  .garland-left { left: 0; }
+  .garland-right { right: 0; }
+
+  .bulb {
+    width: 18px; height: 26px; border-radius: 50% 50% 45% 45%;
+    position: relative; animation: glow 2s infinite ease-in-out;
+  }
+  .bulb::before {
+    content: ''; position: absolute; top: -8px; left: 50%;
+    transform: translateX(-50%); width: 4px; height: 8px;
+    background: #2a2a2a; border-radius: 2px;
+  }
+  .garland-bottom .bulb::before { top: auto; bottom: -8px; }
+  .garland-left .bulb::before, .garland-right .bulb::before {
+    top: 50%; left: -8px; transform: translateY(-50%);
+  }
+  .bulb:nth-child(5n+1) { background: #ff2e2e; box-shadow: 0 0 22px #ff2e2e, 0 0 45px #ff2e2e; animation-delay: 0s; }
+  .bulb:nth-child(5n+2) { background: #ffe100; box-shadow: 0 0 22px #ffe100, 0 0 45px #ffe100; animation-delay: 0.3s; }
+  .bulb:nth-child(5n+3) { background: #2eff7a; box-shadow: 0 0 22px #2eff7a, 0 0 45px #2eff7a; animation-delay: 0.6s; }
+  .bulb:nth-child(5n+4) { background: #2ed6ff; box-shadow: 0 0 22px #2ed6ff, 0 0 45px #2ed6ff; animation-delay: 0.9s; }
+  .bulb:nth-child(5n+5) { background: #ff4dff; box-shadow: 0 0 22px #ff4dff, 0 0 45px #ff4dff; animation-delay: 1.2s; }
+  @keyframes glow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(1.22); }
+  }
+
+  /* ===== БЕЛАЯ ГИРЛЯНДА «РОСА» ===== */
+  .frost-top, .frost-bottom {
+    position: fixed; left: 0; right: 0; height: 70px;
+    z-index: 49; pointer-events: none;
+    display: flex; justify-content: space-around; align-items: center;
+  }
+  .frost-top { top: -6px; }
+  .frost-bottom { bottom: -6px; }
+  .frost-left, .frost-right {
+    position: fixed; top: 0; bottom: 0; width: 55px;
+    z-index: 49; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-around; align-items: center;
+  }
+  .frost-left { left: -5px; }
+  .frost-right { right: -5px; }
+
+  .frost {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #dff6ff 55%, rgba(255,255,255,0) 75%);
+    box-shadow: 0 0 12px #fff, 0 0 26px #bdf0ff, 0 0 40px rgba(255,255,255,0.7);
+    animation: frostTwinkle 2.4s infinite ease-in-out; position: relative;
+  }
+  .frost::after {
+    content: '❄'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff;
+    text-shadow: 0 0 10px #fff, 0 0 20px #aee9ff;
+  }
+  @keyframes frostTwinkle {
+    0%, 100% { opacity: 0.95; transform: scale(1); filter: brightness(1.2); }
+    50% { opacity: 0.45; transform: scale(0.85); filter: brightness(0.9); }
+  }
+
+  /* ===== МИШУРА ===== */
+  .tinsel {
+    position: fixed; pointer-events: none; z-index: 48;
+    font-size: 26px; opacity: 0.8; line-height: 1;
+    animation: tinselSway 4s infinite ease-in-out;
+    filter: drop-shadow(0 0 8px rgba(255,215,0,0.6));
+  }
+  .tinsel.tl { top: 50px; left: 50px; transform: rotate(25deg); }
+  .tinsel.tr { top: 50px; right: 50px; transform: rotate(-25deg); }
+  .tinsel.bl { bottom: 50px; left: 50px; transform: rotate(-25deg); }
+  .tinsel.br { bottom: 50px; right: 50px; transform: rotate(25deg); }
+  .tinsel.top { top: 48px; left: 50%; transform: translateX(-50%); font-size: 22px; letter-spacing: 12px; }
+  .tinsel.bottom { bottom: 48px; left: 50%; transform: translateX(-50%); font-size: 22px; letter-spacing: 12px; }
+  @keyframes tinselSway { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+
+  /* ===== СНЕГ ===== */
+  .snow {
+    position: fixed; top: -10px; color: white; pointer-events: none;
+    animation: fall linear infinite; z-index: 1;
+    text-shadow: 0 0 10px rgba(255,255,255,1), 0 0 18px rgba(190,240,255,0.9);
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
+  }
+
+  /* ===== КНОПКА МУЗЫКИ ===== */
+  .music-btn {
+    position: fixed; top: 62px; right: 62px; z-index: 60;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, #ff2e2e, #ff8c00);
+    border: 3px solid #ffe100; color: #fff;
+    font-size: 1.5em; cursor: pointer;
+    box-shadow: 0 0 25px rgba(255,225,0,0.8), 0 0 50px rgba(255,140,0,0.5);
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .music-btn:hover { transform: scale(1.12); box-shadow: 0 0 40px rgba(255,225,0,1); }
+  .music-btn.playing { background: linear-gradient(135deg, #16a34a, #22c55e); }
+
+  .container { max-width: 1100px; margin: 0 auto; position: relative; z-index: 2; padding: 80px 60px; }
+
   h1 {
-    text-align: center; font-size: 2.2em; color: #ffd700;
-    text-shadow: 0 0 20px rgba(255,215,0,0.4); margin-bottom: 5px;
+    text-align: center; font-size: 2.3em; color: #fff6b0;
+    text-shadow: 0 0 12px #ffe100, 0 0 35px #ffb700, 0 0 70px #ff8c00;
+    margin-bottom: 6px; animation: titleGlow 3s infinite ease-in-out;
+    letter-spacing: 1px;
   }
-  .subtitle { text-align: center; color: #a0c4ff; margin-bottom: 15px; font-size: 1em; }
-  .scores {
-    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
-    margin-bottom: 15px;
+  @keyframes titleGlow {
+    0%, 100% { text-shadow: 0 0 12px #ffe100, 0 0 35px #ffb700, 0 0 70px #ff8c00; }
+    50% { text-shadow: 0 0 24px #ffe100, 0 0 55px #ffb700, 0 0 100px #ff8c00; }
   }
+  .subtitle { text-align: center; color: #d6ffe9; margin-bottom: 18px; font-size: 1.05em; font-weight: 600; }
+
+  .scores { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
   .score-card {
-    background: #0f3460; padding: 10px 18px; border-radius: 10px;
-    border: 2px solid #ffd700; font-size: 1.05em; min-width: 140px; text-align: center;
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    padding: 12px 22px; border-radius: 14px;
+    border: 3px solid #ffe100; font-size: 1.08em; min-width: 150px; text-align: center;
+    box-shadow: 0 0 20px rgba(255,225,0,0.6), inset 0 0 12px rgba(255,255,255,0.25);
   }
-  .score-card .team-name { color: #ffd700; font-weight: bold; }
-  .score-card .team-score { font-size: 1.4em; font-weight: bold; }
-  .score-card.negative { border-color: #f87171; }
-  .board { display: grid; gap: 6px; margin-bottom: 20px; }
-  .board-row { display: grid; gap: 6px; }
+  .score-card .team-name { color: #fff6b0; font-weight: bold; text-shadow: 0 0 8px rgba(255,225,0,0.8); }
+  .score-card .team-score { font-size: 1.5em; font-weight: bold; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.7); }
+  .score-card.negative { border-color: #ff6b6b; box-shadow: 0 0 20px rgba(255,107,107,0.8); }
+
+  .board { display: grid; gap: 8px; margin-bottom: 22px; }
+  .board-row { display: grid; gap: 8px; }
   .cell {
-    padding: 14px 5px; text-align: center; font-weight: bold;
-    border-radius: 8px; cursor: pointer; transition: all 0.2s;
-    font-size: 1.05em; border: none; color: white;
+    padding: 15px 6px; text-align: center; font-weight: bold;
+    border-radius: 12px; cursor: pointer; transition: all 0.25s;
+    font-size: 1.08em; border: none; color: white;
   }
-  .cell.category { background: #0f3460; cursor: default; font-size: 0.9em; }
-  .cell.question { background: #c0392b; font-size: 1.2em; }
-  .cell.question:hover { background: #e74c3c; transform: scale(1.05); }
-  .cell.cat-bag { background: #8b5a2b; }
-  .cell.cat-bag:hover { background: #a06a3a; }
-  .cell.auction { background: #6c3483; }
-  .cell.auction:hover { background: #8e44ad; }
-  .cell.used { background: #333; color: #666; cursor: default; }
-  .cell.used:hover { transform: none; }
+  .cell.category {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    cursor: default; font-size: 0.92em;
+    border: 2px solid #ffe100; box-shadow: 0 0 12px rgba(255,225,0,0.5);
+  }
+  .cell.question {
+    background: linear-gradient(135deg, #e11d48, #ff3b6b);
+    font-size: 1.25em; border: 2px solid #ffe100;
+    box-shadow: 0 0 15px rgba(255,59,107,0.7);
+  }
+  .cell.question:hover {
+    background: linear-gradient(135deg, #ff3b6b, #ff6b8a);
+    transform: scale(1.1); box-shadow: 0 0 30px rgba(255,59,107,1);
+  }
+  .cell.cat-bag {
+    background: linear-gradient(135deg, #ff8c00, #ffb347);
+    border: 2px solid #fff; box-shadow: 0 0 15px rgba(255,140,0,0.8);
+    font-size: 1.3em;
+  }
+  .cell.cat-bag:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(255,140,0,1); }
+  .cell.auction {
+    background: linear-gradient(135deg, #9333ea, #c084fc);
+    border: 2px solid #ffe100; box-shadow: 0 0 15px rgba(147,51,234,0.8);
+    font-size: 1.3em;
+  }
+  .cell.auction:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(147,51,234,1); }
+  .cell.used { background: #1f2937; color: #4b5563; cursor: default; border: 1px solid #374151; }
+  .cell.used:hover { transform: none; box-shadow: none; }
+
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.9); display: flex; align-items: center;
-    justify-content: center; z-index: 100; padding: 15px;
-    overflow-y: auto;
+    background: rgba(0,0,0,0.85); display: flex; align-items: center;
+    justify-content: center; z-index: 100; padding: 15px; overflow-y: auto;
+    backdrop-filter: blur(6px);
   }
   .modal {
-    background: #16213e; border: 3px solid #ffd700; border-radius: 15px;
-    padding: 25px; max-width: 700px; width: 100%;
-    box-shadow: 0 0 50px rgba(255,215,0,0.3);
+    background: linear-gradient(135deg, #16a34a 0%, #0e7490 100%);
+    border: 4px solid #ffe100; border-radius: 20px;
+    padding: 28px; max-width: 700px; width: 100%;
+    box-shadow: 0 0 80px rgba(255,225,0,0.7), inset 0 0 40px rgba(0,0,0,0.35);
     margin: auto;
   }
-  .modal h2 { color: #ffd700; margin-bottom: 15px; text-align: center; font-size: 1.5em; }
-  .modal .question-text {
-    font-size: 1.4em; margin-bottom: 20px; line-height: 1.5;
-    text-align: center; color: #fff;
+  .modal h2 {
+    color: #fff6b0; margin-bottom: 15px; text-align: center; font-size: 1.55em;
+    text-shadow: 0 0 12px rgba(255,225,0,0.9);
   }
-  .modal .answer-text {
-    font-size: 1.3em; margin: 15px 0; text-align: center;
-    color: #4ade80; font-weight: bold;
+  .modal .question-text {
+    font-size: 1.45em; margin-bottom: 20px; line-height: 1.5;
+    text-align: center; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5);
   }
   .modal button {
-    width: 100%; padding: 14px; font-size: 1.15em; font-weight: bold;
-    background: #e94560; color: white; border: none; border-radius: 8px;
-    cursor: pointer; transition: background 0.2s; margin-bottom: 10px;
+    width: 100%; padding: 15px; font-size: 1.18em; font-weight: bold;
+    background: linear-gradient(135deg, #e11d48, #ff3b6b);
+    color: white; border: 2px solid #ffe100; border-radius: 12px;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
+    box-shadow: 0 5px 20px rgba(255,59,107,0.6);
   }
-  .modal button:hover { background: #ff6b81; }
-  .modal button.green { background: #27ae60; }
-  .modal button.green:hover { background: #2ecc71; }
-  .modal button.red { background: #c0392b; }
-  .modal button.red:hover { background: #e74c3c; }
-  .modal button.blue { background: #2980b9; }
-  .modal button.blue:hover { background: #3498db; }
-  .modal button.gray { background: #555; }
-  .modal button.gray:hover { background: #777; }
-  .team-select {
-    display: flex; flex-direction: column; gap: 10px; margin: 15px 0;
+  .modal button:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,59,107,1); }
+  .modal button.green {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    border-color: #fff; box-shadow: 0 5px 20px rgba(34,197,94,0.6);
   }
+  .modal button.green:hover { box-shadow: 0 8px 30px rgba(34,197,94,1); }
+  .modal button.red {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    border-color: #fca5a5;
+  }
+  .modal button.blue {
+    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    border-color: #7dd3fc; box-shadow: 0 5px 20px rgba(14,165,233,0.6);
+  }
+  .modal button.blue:hover { box-shadow: 0 8px 30px rgba(14,165,233,1); }
+  .modal button.gray {
+    background: linear-gradient(135deg, #4b5563, #6b7280);
+    border-color: #9ca3af; box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+  }
+
+  .team-select { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
   .team-select button {
-    background: #0f3460; border: 2px solid #ffd700; margin-bottom: 0;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    border: 2px solid #ffe100; margin-bottom: 0;
+    box-shadow: 0 0 15px rgba(255,225,0,0.5);
   }
-  .team-select button:hover { background: #1a4a7a; }
+  .team-select button:hover {
+    background: linear-gradient(135deg, #22c55e, #4ade80);
+    box-shadow: 0 0 30px rgba(255,225,0,0.9);
+  }
+
   .setup { text-align: center; padding: 30px 15px; }
   .setup input {
-    display: block; margin: 10px auto; padding: 12px; font-size: 1.1em;
-    width: 280px; border-radius: 8px; border: 2px solid #0f3460;
-    background: #0f3460; color: white; text-align: center;
+    display: block; margin: 10px auto; padding: 13px; font-size: 1.12em;
+    width: 280px; border-radius: 12px; border: 2px solid #22c55e;
+    background: rgba(22, 163, 74, 0.35); color: white; text-align: center;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.3);
   }
-  .setup input:focus { outline: none; border-color: #ffd700; }
+  .setup input:focus { outline: none; border-color: #ffe100; box-shadow: 0 0 18px rgba(255,225,0,0.7); }
   .setup button {
-    padding: 15px 40px; font-size: 1.3em; font-weight: bold;
-    background: #e94560; color: white; border: none; border-radius: 10px;
-    cursor: pointer; margin-top: 20px; transition: all 0.2s;
+    padding: 16px 44px; font-size: 1.32em; font-weight: bold;
+    background: linear-gradient(135deg, #e11d48, #ff3b6b);
+    color: white; border: 3px solid #ffe100; border-radius: 14px;
+    cursor: pointer; margin-top: 22px; transition: all 0.2s;
+    box-shadow: 0 0 25px rgba(255,225,0,0.6);
   }
-  .setup button:hover { background: #ff6b81; transform: scale(1.05); }
+  .setup button:hover { transform: scale(1.06); box-shadow: 0 0 45px rgba(255,225,0,1); }
   .player-input-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
-  .player-input-row label { width: 110px; text-align: right; }
-  .hint { text-align: center; color: #a0c4ff; font-size: 0.95em; margin-bottom: 15px; }
+  .player-input-row label { width: 110px; text-align: right; color: #d6ffe9; font-weight: 600; }
+  .hint { text-align: center; color: #d6ffe9; font-size: 0.98em; margin-bottom: 15px; }
+
   @media (max-width: 600px) {
-    h1 { font-size: 1.5em; }
+    h1 { font-size: 1.55em; }
     .cell { padding: 10px 3px; font-size: 0.85em; }
     .cell.category { font-size: 0.7em; }
-    .score-card { font-size: 0.85em; padding: 8px 10px; min-width: 110px; }
+    .score-card { font-size: 0.88em; padding: 8px 12px; min-width: 115px; }
     .modal .question-text { font-size: 1.15em; }
+    .bulb { width: 11px; height: 17px; }
+    .frost { width: 10px; height: 10px; }
+    .frost::after { font-size: 9px; }
+    .garland-top, .garland-bottom { height: 28px; }
+    .garland-left, .garland-right { width: 28px; }
+    .frost-top, .frost-bottom { height: 44px; }
+    .frost-left, .frost-right { width: 30px; }
+    .music-btn { top: 44px; right: 44px; width: 42px; height: 42px; font-size: 1.15em; }
+    .container { padding: 60px 38px; }
+    .tinsel { font-size: 18px; }
   }
 </style>
 </head>
 <body>
+
+<!-- Цветные гирлянды -->
+<div class="garland-top" id="garlandTop"></div>
+<div class="garland-bottom" id="garlandBottom"></div>
+<div class="garland-left" id="garlandLeft"></div>
+<div class="garland-right" id="garlandRight"></div>
+
+<!-- Белая гирлянда «роса» -->
+<div class="frost-top" id="frostTop"></div>
+<div class="frost-bottom" id="frostBottom"></div>
+<div class="frost-left" id="frostLeft"></div>
+<div class="frost-right" id="frostRight"></div>
+
+<!-- Мишура -->
+<div class="tinsel tl">🎀✨🎀</div>
+<div class="tinsel tr">🎀✨🎀</div>
+<div class="tinsel bl">🎀✨🎀</div>
+<div class="tinsel br">🎀✨🎀</div>
+<div class="tinsel top">✨ 🎄 ✨ 🎄 ✨</div>
+<div class="tinsel bottom">✨ 🎄 ✨ 🎄 ✨</div>
+
+<!-- Кнопка музыки -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Включить/выключить музыку">🎵</button>
+
+<!-- Снег -->
+<div id="snowContainer"></div>
+
 <div class="container" id="app"></div>
+
 <script>
+// ===================== ГИРЛЯНДЫ =====================
+function createGarland(id, count) {
+  const el = document.getElementById(id);
+  for (let i = 0; i < count; i++) {
+    const bulb = document.createElement('div');
+    bulb.className = 'bulb';
+    bulb.style.animationDelay = (i * 0.15) + 's';
+    el.appendChild(bulb);
+  }
+}
+createGarland('garlandTop', 16);
+createGarland('garlandBottom', 16);
+createGarland('garlandLeft', 12);
+createGarland('garlandRight', 12);
+
+function createFrost(id, count) {
+  const el = document.getElementById(id);
+  for (let i = 0; i < count; i++) {
+    const f = document.createElement('div');
+    f.className = 'frost';
+    f.style.animationDelay = (i * 0.22) + 's';
+    el.appendChild(f);
+  }
+}
+createFrost('frostTop', 18);
+createFrost('frostBottom', 18);
+createFrost('frostLeft', 14);
+createFrost('frostRight', 14);
+
+// ===================== СНЕГ =====================
+function createSnow() {
+  const container = document.getElementById('snowContainer');
+  const flakes = 45;
+  for (let i = 0; i < flakes; i++) {
+    const flake = document.createElement('div');
+    flake.className = 'snow';
+    flake.innerHTML = '❄';
+    flake.style.left = Math.random() * 100 + '%';
+    flake.style.fontSize = (Math.random() * 16 + 8) + 'px';
+    flake.style.animationDuration = (Math.random() * 10 + 8) + 's';
+    flake.style.animationDelay = (Math.random() * 10) + 's';
+    flake.style.opacity = Math.random() * 0.7 + 0.3;
+    container.appendChild(flake);
+  }
+}
+createSnow();
+
+// ===================== МУЗЫКА (Jingle Bells) =====================
+let audioCtx = null;
+let musicPlaying = false;
+let musicGain = null;
+
+const MELODY = [
+  659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659, 0,
+  698, 698, 698, 698, 698, 659, 659, 659, 659, 587, 587, 659, 587, 784,
+];
+let noteIndex = 0;
+
+function playNote(freq, duration) {
+  if (!audioCtx || !musicGain) return;
+  if (freq === 0) {
+    setTimeout(() => { if (musicPlaying) nextNote(); }, duration * 1000);
+    return;
+  }
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, audioCtx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(musicGain);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+  setTimeout(() => { if (musicPlaying) nextNote(); }, duration * 1000);
+}
+
+function nextNote() {
+  if (!musicPlaying) return;
+  const freq = MELODY[noteIndex % MELODY.length];
+  noteIndex++;
+  playNote(freq, 0.32);
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (!musicPlaying) {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = 0.5;
+      musicGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicPlaying = true;
+    noteIndex = 0;
+    btn.classList.add('playing');
+    btn.textContent = '🔊';
+    nextNote();
+  } else {
+    musicPlaying = false;
+    btn.classList.remove('playing');
+    btn.textContent = '🎵';
+  }
+}
+
 // ===================== ДАННЫЕ =====================
 const ROUNDS = [
   {
@@ -142,12 +449,12 @@ const ROUNDS = [
         400: ["Как называют сильный снегопад?", "Метель (вьюга)"],
         500: ["Какой день самый короткий в году?", "21 декабря (зимнее солнцестояние)"],
       },
-      "🎁 Подарки": {
-        100: ["Кто приносит подарки детям в России?", "Дед Мороз"],
-        200: ["Кто помогает Деду Морозу?", "Снегурочка"],
-        300: ["Где обычно находят подарки?", "Под ёлкой"],
-        400: ["Как называется песня «В лесу родилась ёлочка»?", "«В лесу родилась ёлочка»"],
-        500: ["Какой подарок считается символом Нового года в Италии?", "Бельё (красное)"],
+      "🏠 Место нашей встречи": {
+        100: ["Какой адрес у места нашей встречи?", "Гусарова 5а, квартира 309"],
+        200: ["Сколько дверей в нашей квартире?", "5"],
+        300: ["Сколько этажей над нами?", "5"],
+        400: ["На какую сторону света выходят окна из нашей спальни?", "Север"],
+        500: ["Новогодний подарок — просто начислим 500 баллов!", "🎁 Подарок!"],
       },
     }
   },
@@ -163,13 +470,6 @@ const ROUNDS = [
         800: ["Что нужно сделать под бой курантов?", "Загадать желание"],
         1000: ["Как называется традиционный новогодний напиток в США?", "Яичный ног"],
       },
-      "🎬 Кино": {
-        200: ["Как звали главного героя фильма «Один дома»?", "Кевин"],
-        400: ["В каком фильме играет Джим Керри в роли Гринча?", "«Гринч — похититель Рождества»"],
-        600: ["Как называется фильм про мальчика, который остался дома?", "«Один дома»"],
-        800: ["Кто режиссёр фильма «Ёлки»?", "Тимур Бекмамбетов"],
-        1000: ["Какой фильм смотрят на Новый год в Италии?", "«Ёлки» (или «Один дома»)"],
-      },
       "🌍 Мир": {
         200: ["В какой стране Новый год встречают 1 января?", "В России (и многих других)"],
         400: ["Какой год по восточному календарю наступает?", "Год Змеи (2025)"],
@@ -177,12 +477,19 @@ const ROUNDS = [
         800: ["Как называется испанская традиция есть 12 виноградин?", "12 виноградин"],
         1000: ["В какой стране Новый год встречают в сентябре?", "В Израиле (Рош ха-Шана)"],
       },
-      "🎵 Музыка": {
-        200: ["Какая песня самая известная новогодняя?", "«В лесу родилась ёлочка»"],
-        400: ["Кто поёт «Три белых коня»?", "Лариса Долина"],
-        600: ["Как называется песня про ёлочку в лесу?", "«В лесу родилась ёлочка»"],
-        800: ["Кто исполняет «Happy New Year»?", "ABBA"],
-        1000: ["Какая песня группы «Иванушки International» про снег?", "«Тополиный пух» (не новогодняя) / «Снег»"],
+      "🔬 Наука": {
+        200: ["Какой газ мы выдыхаем?", "Углекислый газ (CO₂)"],
+        400: ["Сколько костей у взрослого человека?", "206"],
+        600: ["Какая планета самая горячая в Солнечной системе?", "Венера"],
+        800: ["Что измеряет термометр?", "Температуру"],
+        1000: ["Что тяжелее: килограмм железа или килограмм ваты?", "Одинаково"],
+      },
+      "💑 Мы": {
+        200: ["Дата свадьбы Ани и Славы?", "22 февраля 2022 года"],
+        400: ["Сколько лет суммарно всем членам семьи младших Суворовых?", "55"],
+        600: ["Кто из нас сжечь присутствующих встретился самым первым?", "Ирина и Паша"],
+        800: ["На какой остров Аня и Слава планируют слетать в апреле 2027 года?", "Пхукет"],
+        1000: ["Кто из здесь присутствующих посетил больше всего стран?", "Саша"],
       },
     }
   },
@@ -198,19 +505,19 @@ const ROUNDS = [
         1200: ["Что растёт вверх ногами?", "Сосулька"],
         1500: ["Что за обедом всего нужнее?", "Рот"],
       },
-      "📜 История": {
-        300: ["Кто ввёл празднование Нового года 1 января в России?", "Пётр I"],
-        600: ["В каком году Пётр I ввёл новый календарь?", "1700"],
-        900: ["Как раньше называли Деда Мороза?", "Морозко"],
-        1200: ["Какой город считается родиной Снегурочки?", "Кострома"],
-        1500: ["В каком году в СССР официально вернули ёлку?", "1935"],
+      "🌍 География": {
+        300: ["Самая длинная река в мире?", "Нил (или Амазонка)"],
+        600: ["Какой океан самый большой?", "Тихий"],
+        900: ["Столица Франции?", "Париж"],
+        1200: ["Сколько материков на Земле?", "6 (или 7)"],
+        1500: ["Какой остров самый большой в мире?", "Гренландия"],
       },
-      "🎨 Искусство": {
-        300: ["Какого цвета шуба Деда Мороза?", "Красная (или синяя)"],
-        600: ["Кто написал картину «Снегурочка»?", "Васнецов"],
-        900: ["Как называется опера Римского-Корсакова про снежную девушку?", "«Снегурочка»"],
-        1200: ["Какой балет Чайковского связан с зимой?", "«Щелкунчик»"],
-        1500: ["Кто написал «Щелкунчика»?", "Гофман"],
+      "😄 Юмор": {
+        300: ["Что можно приготовить, но нельзя съесть?", "Уроки"],
+        600: ["Какой рукой лучше размешивать чай?", "Ложкой"],
+        900: ["У кого есть шапка без головы и нога без сапога?", "Гриб"],
+        1200: ["Что бьют, а оно не плачет?", "Барабан"],
+        1500: ["Что за обедом всего нужнее?", "Рот"],
       },
       "🎲 Разное": {
         300: ["Сколько дней в году?", "365 (366)"],
@@ -235,7 +542,7 @@ const SPECIAL_AUCTION = [
   ["У кого есть шапка без головы и нога без сапога?", "Гриб"],
 ];
 
-const FINAL_QUESTION = ["Какая страна подарила США статую Свободы?", "Франция"];
+const FINAL_QUESTION = ["Сколько пятниц будет в наступающем 2027 году?", "53"];
 
 // ===================== СОСТОЯНИЕ =====================
 let state = {
@@ -244,7 +551,6 @@ let state = {
   board: {},
   answered: 0,
   total: 0,
-  finalPhase: null, // для финала: 'bid' | 'answer'
   finalBids: {},
   finalTeamIndex: 0,
 };
@@ -256,14 +562,11 @@ const app = document.getElementById('app');
 function renderSetup() {
   app.innerHTML = `
     <div class="setup">
-      <h1>🎄 СВОЯ ИГРА 🎄</h1>
-      <div class="subtitle">Новогодний стол • Режим ведущего</div>
-      <p style="margin:20px 0 10px;font-size:1.1em;">Введите названия 3 команд:</p>
+      <h1>🎄 НОВОГОДНИЕ СЕМЕЙНЫЕ ПОСИДЕЛКИ 🎄</h1>
+      <div class="subtitle">3 команды • 3 раунда + финал</div>
+      <p style="margin:20px 0 10px;font-size:1.12em;">Введите названия 3 команд:</p>
       <div id="teamInputs"></div>
       <button onclick="startGame()">НАЧАТЬ ИГРУ</button>
-      <p style="margin-top:20px;color:#a0c4ff;font-size:0.9em;">
-        👑 Ты — ведущий. Вопросы читаешь вслух, ответы команд отмечаешь кнопками.
-      </p>
     </div>
   `;
   for (let i = 1; i <= 3; i++) {
@@ -323,13 +626,13 @@ function renderRound() {
   });
 
   let boardHtml = '';
-  boardHtml += `<div class="board-row" style="grid-template-columns: 130px repeat(${round.costs.length}, 1fr);">`;
+  boardHtml += `<div class="board-row" style="grid-template-columns: 135px repeat(${round.costs.length}, 1fr);">`;
   boardHtml += `<div class="cell category">Категория</div>`;
   round.costs.forEach(c => boardHtml += `<div class="cell category">${c}</div>`);
   boardHtml += `</div>`;
 
   cats.forEach(cat => {
-    boardHtml += `<div class="board-row" style="grid-template-columns: 130px repeat(${round.costs.length}, 1fr);">`;
+    boardHtml += `<div class="board-row" style="grid-template-columns: 135px repeat(${round.costs.length}, 1fr);">`;
     boardHtml += `<div class="cell category">${cat}</div>`;
     round.costs.forEach(c => {
       const val = state.board[cat][c];
@@ -349,7 +652,7 @@ function renderRound() {
   app.innerHTML = `
     <h1>🎄 ${round.name}</h1>
     <div class="scores">${scoresHtml}</div>
-    <div class="hint">👑 Ты — ведущий. Нажми на вопрос, прочитай его вслух, отметь ответ команды.</div>
+    <div class="hint">Нажми на вопрос, прочитай его вслух и выбери отвечающую команду.</div>
     <div class="board">${boardHtml}</div>
   `;
 }
@@ -372,16 +675,16 @@ function chooseCell(category, cost) {
 // ===================== ОБЫЧНЫЙ ВОПРОС =====================
 function playRegular(category, cost) {
   const round = ROUNDS[state.roundIndex];
-  const [question, correct] = round.data[category][cost];
+  const [question] = round.data[category][cost];
 
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>${category} — ${cost} очков</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">👑 Выбери команду, которая отвечает:</div>
+        <div class="hint">Выбери команду, которая отвечает:</div>
         <div class="team-select">
-          ${state.teams.map((t, i) => `<button onclick="showRegularQuestion(${i}, '${category}', ${cost})">${t.name}</button>`).join('')}
+          ${state.teams.map((t, i) => `<button onclick="askTeam(${i}, '${category}', ${cost})">${t.name}</button>`).join('')}
         </div>
         <button class="gray" onclick="cancelQuestion('${category}', ${cost})">← Назад к полю</button>
       </div>
@@ -389,9 +692,9 @@ function playRegular(category, cost) {
   `;
 }
 
-function showRegularQuestion(teamIndex, category, cost) {
+function askTeam(teamIndex, category, cost) {
   const round = ROUNDS[state.roundIndex];
-  const [question, correct] = round.data[category][cost];
+  const [question] = round.data[category][cost];
   const team = state.teams[teamIndex];
 
   app.innerHTML = `
@@ -400,31 +703,39 @@ function showRegularQuestion(teamIndex, category, cost) {
         <h2>${category} — ${cost} очков</h2>
         <div class="question-text">${question}</div>
         <div class="hint">Отвечает: <b>${team.name}</b></div>
-        <button class="blue" onclick="revealRegularAnswer(${teamIndex}, '${category}', ${cost})">👁 ПОКАЗАТЬ ОТВЕТ</button>
+        <button class="green" onclick="awardAndFinish(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
+        <button class="red" onclick="wrongAnswer(${teamIndex}, '${category}', ${cost})">❌ Неверно — передать другой</button>
         <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
       </div>
     </div>
   `;
 }
 
-function revealRegularAnswer(teamIndex, category, cost) {
+function wrongAnswer(teamIndex, category, cost) {
   const round = ROUNDS[state.roundIndex];
-  const [question, correct] = round.data[category][cost];
-  const team = state.teams[teamIndex];
+  const [question] = round.data[category][cost];
+
+  state.teams[teamIndex].score -= cost;
+  const otherTeams = state.teams.map((t, i) => ({ t, i })).filter(x => x.i !== teamIndex);
 
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>${category} — ${cost} очков</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Отвечает: <b>${team.name}</b></div>
-        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
-        <button class="green" onclick="awardPoints(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
-        <button class="red" onclick="penaltyPoints(${teamIndex}, ${cost})">❌ Неверно (−${cost})</button>
-        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+        <div class="hint">Команда <b>${state.teams[teamIndex].name}</b> ответила неверно (−${cost}).<br>Передать вопрос другой команде?</div>
+        <div class="team-select">
+          ${otherTeams.map(x => `<button onclick="askTeam(${x.i}, '${category}', ${cost})">${x.t.name}</button>`).join('')}
+        </div>
+        <button class="gray" onclick="finishQuestion()">Завершить вопрос</button>
       </div>
     </div>
   `;
+}
+
+function awardAndFinish(teamIndex, cost) {
+  state.teams[teamIndex].score += cost;
+  finishQuestion();
 }
 
 // ===================== КОТ В МЕШКЕ =====================
@@ -438,7 +749,7 @@ function playCatInBag(cost) {
         <div class="question-text">${question}</div>
         <div class="hint">Выбери команду, которой передаётся вопрос:</div>
         <div class="team-select">
-          ${state.teams.map((t, i) => `<button onclick="showCatQuestion(${i}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
+          ${state.teams.map((t, i) => `<button onclick="askCatTeam(${i}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
         </div>
         <button class="gray" onclick="finishQuestion()">← Назад к полю</button>
       </div>
@@ -446,7 +757,7 @@ function playCatInBag(cost) {
   `;
 }
 
-function showCatQuestion(teamIndex, cost, question, correct) {
+function askCatTeam(teamIndex, cost, question, correct) {
   const team = state.teams[teamIndex];
 
   app.innerHTML = `
@@ -455,26 +766,28 @@ function showCatQuestion(teamIndex, cost, question, correct) {
         <h2>🐱 Кот в мешке — ${cost} очков</h2>
         <div class="question-text">${question}</div>
         <div class="hint">Отвечает: <b>${team.name}</b></div>
-        <button class="blue" onclick="revealCatAnswer(${teamIndex}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">👁 ПОКАЗАТЬ ОТВЕТ</button>
+        <button class="green" onclick="awardAndFinish(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
+        <button class="red" onclick="wrongCatAnswer(${teamIndex}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">❌ Неверно — передать другой</button>
         <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
       </div>
     </div>
   `;
 }
 
-function revealCatAnswer(teamIndex, cost, question, correct) {
-  const team = state.teams[teamIndex];
+function wrongCatAnswer(teamIndex, cost, question, correct) {
+  state.teams[teamIndex].score -= cost;
+  const otherTeams = state.teams.map((t, i) => ({ t, i })).filter(x => x.i !== teamIndex);
 
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>🐱 Кот в мешке — ${cost} очков</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Отвечает: <b>${team.name}</b></div>
-        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
-        <button class="green" onclick="awardPoints(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
-        <button class="red" onclick="penaltyPoints(${teamIndex}, ${cost})">❌ Неверно (−${cost})</button>
-        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+        <div class="hint">Команда <b>${state.teams[teamIndex].name}</b> ответила неверно (−${cost}).<br>Передать вопрос другой команде?</div>
+        <div class="team-select">
+          ${otherTeams.map(x => `<button onclick="askCatTeam(${x.i}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${x.t.name}</button>`).join('')}
+        </div>
+        <button class="gray" onclick="finishQuestion()">Завершить вопрос</button>
       </div>
     </div>
   `;
@@ -490,9 +803,9 @@ function playAuction(cost) {
         <h2>🔨 АУКЦИОН — ${cost} очков</h2>
         <div class="question-text">${question}</div>
         <div class="hint">Команды называют ставки вслух. Введи победившую ставку и выбери команду:</div>
-        <input type="number" id="auctionBid" value="${cost}" min="${cost}" style="width:100%;padding:12px;font-size:1.1em;border-radius:8px;border:2px solid #0f3460;background:#0f3460;color:white;text-align:center;margin-bottom:15px;">
+        <input type="number" id="auctionBid" value="${cost}" min="${cost}" style="width:100%;padding:13px;font-size:1.12em;border-radius:10px;border:2px solid #ffe100;background:rgba(22,163,74,0.35);color:white;text-align:center;margin-bottom:15px;">
         <div class="team-select">
-          ${state.teams.map((t, i) => `<button onclick="showAuctionQuestion(${i}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
+          ${state.teams.map((t, i) => `<button onclick="askAuctionTeam(${i}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
         </div>
         <button class="gray" onclick="finishQuestion()">← Назад к полю</button>
       </div>
@@ -500,7 +813,7 @@ function playAuction(cost) {
   `;
 }
 
-function showAuctionQuestion(teamIndex, question, correct) {
+function askAuctionTeam(teamIndex, question, correct) {
   const team = state.teams[teamIndex];
   const bid = parseInt(document.getElementById('auctionBid').value) || 0;
 
@@ -510,42 +823,34 @@ function showAuctionQuestion(teamIndex, question, correct) {
         <h2>🔨 Аукцион — ${bid} очков</h2>
         <div class="question-text">${question}</div>
         <div class="hint">Отвечает: <b>${team.name}</b> (ставка ${bid})</div>
-        <button class="blue" onclick="revealAuctionAnswer(${teamIndex}, ${bid}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">👁 ПОКАЗАТЬ ОТВЕТ</button>
+        <button class="green" onclick="awardAndFinish(${teamIndex}, ${bid})">✅ Верно (+${bid})</button>
+        <button class="red" onclick="wrongAuctionAnswer(${teamIndex}, ${bid}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">❌ Неверно — передать другой</button>
         <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
       </div>
     </div>
   `;
 }
 
-function revealAuctionAnswer(teamIndex, bid, question, correct) {
-  const team = state.teams[teamIndex];
+function wrongAuctionAnswer(teamIndex, bid, question, correct) {
+  state.teams[teamIndex].score -= bid;
+  const otherTeams = state.teams.map((t, i) => ({ t, i })).filter(x => x.i !== teamIndex);
 
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>🔨 Аукцион — ${bid} очков</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Отвечает: <b>${team.name}</b> (ставка ${bid})</div>
-        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
-        <button class="green" onclick="awardPoints(${teamIndex}, ${bid})">✅ Верно (+${bid})</button>
-        <button class="red" onclick="penaltyPoints(${teamIndex}, ${bid})">❌ Неверно (−${bid})</button>
-        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+        <div class="hint">Команда <b>${state.teams[teamIndex].name}</b> ответила неверно (−${bid}).<br>Передать вопрос другой команде?</div>
+        <div class="team-select">
+          ${otherTeams.map(x => `<button onclick="askAuctionTeam(${x.i}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${x.t.name}</button>`).join('')}
+        </div>
+        <button class="gray" onclick="finishQuestion()">Завершить вопрос</button>
       </div>
     </div>
   `;
 }
 
-// ===================== НАЧИСЛЕНИЕ =====================
-function awardPoints(teamIndex, cost) {
-  state.teams[teamIndex].score += cost;
-  finishQuestion();
-}
-
-function penaltyPoints(teamIndex, cost) {
-  state.teams[teamIndex].score -= cost;
-  finishQuestion();
-}
-
+// ===================== ЗАВЕРШЕНИЕ =====================
 function finishQuestion() {
   state.answered++;
   if (state.answered >= state.total) {
@@ -561,36 +866,30 @@ function cancelQuestion(category, cost) {
   renderRound();
 }
 
-// ===================== ФИНАЛ (ВСЕ 3 КОМАНДЫ) =====================
+// ===================== ФИНАЛ =====================
 function renderFinal() {
-  const [question, correct] = FINAL_QUESTION;
-  // Инициализируем финал
-  state.finalPhase = 'bid';
+  const [question] = FINAL_QUESTION;
   state.finalBids = {};
   state.finalTeamIndex = 0;
 
-  showFinalIntro(question, correct);
-}
-
-function showFinalIntro(question, correct) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>🏆 ФИНАЛ</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">👑 Сейчас каждая команда по очереди сделает ставку, затем ответит на этот вопрос.</div>
-        <button class="blue" onclick="startFinalBids('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">НАЧАТЬ СТАВКИ</button>
+        <div class="hint">Каждая команда делает ставку, затем отвечает.</div>
+        <button class="blue" onclick="startFinalBids()">НАЧАТЬ СТАВКИ</button>
       </div>
     </div>
   `;
 }
 
-function startFinalBids(question, correct) {
+function startFinalBids() {
   state.finalTeamIndex = 0;
-  showFinalBid(question, correct);
+  showFinalBid();
 }
 
-function showFinalBid(question, correct) {
+function showFinalBid() {
   const idx = state.finalTeamIndex;
   const team = state.teams[idx];
 
@@ -598,16 +897,15 @@ function showFinalBid(question, correct) {
     <div class="modal-overlay">
       <div class="modal">
         <h2>🏆 Ставка — ${team.name}</h2>
-        <div class="question-text">${question}</div>
         <div class="hint">Баланс: <b>${team.score}</b><br>Введи ставку (от 0 до ${Math.max(0, team.score)}):</div>
-        <input type="number" id="finalBid" value="0" min="0" max="${Math.max(0, team.score)}" style="width:100%;padding:12px;font-size:1.1em;border-radius:8px;border:2px solid #0f3460;background:#0f3460;color:white;text-align:center;margin-bottom:15px;">
-        <button class="blue" onclick="saveFinalBid('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">СОХРАНИТЬ СТАВКУ</button>
+        <input type="number" id="finalBid" value="0" min="0" max="${Math.max(0, team.score)}" style="width:100%;padding:13px;font-size:1.12em;border-radius:10px;border:2px solid #ffe100;background:rgba(22,163,74,0.35);color:white;text-align:center;margin-bottom:15px;">
+        <button class="blue" onclick="saveFinalBid()">СОХРАНИТЬ СТАВКУ</button>
       </div>
     </div>
   `;
 }
 
-function saveFinalBid(question, correct) {
+function saveFinalBid() {
   const idx = state.finalTeamIndex;
   const team = state.teams[idx];
   const input = document.getElementById('finalBid');
@@ -619,36 +917,37 @@ function saveFinalBid(question, correct) {
   state.finalTeamIndex++;
 
   if (state.finalTeamIndex < state.teams.length) {
-    showFinalBid(question, correct);
+    showFinalBid();
   } else {
-    // Все ставки сделаны — начинаем ответы
     state.finalTeamIndex = 0;
-    showFinalAnswerIntro(question, correct);
+    showFinalAnswerIntro();
   }
 }
 
-function showFinalAnswerIntro(question, correct) {
+function showFinalAnswerIntro() {
+  const [question] = FINAL_QUESTION;
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>🏆 ФИНАЛ — ОТВЕТЫ</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Все ставки сделаны. Теперь каждая команда по очереди отвечает.</div>
-        <button class="blue" onclick="startFinalAnswers('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">НАЧАТЬ ОТВЕТЫ</button>
+        <div class="hint">Все ставки сделаны. Команды отвечают по очереди.</div>
+        <button class="blue" onclick="startFinalAnswers()">НАЧАТЬ ОТВЕТЫ</button>
       </div>
     </div>
   `;
 }
 
-function startFinalAnswers(question, correct) {
+function startFinalAnswers() {
   state.finalTeamIndex = 0;
-  showFinalAnswerQuestion(question, correct);
+  showFinalAnswerQuestion();
 }
 
-function showFinalAnswerQuestion(question, correct) {
+function showFinalAnswerQuestion() {
   const idx = state.finalTeamIndex;
   const team = state.teams[idx];
   const bid = state.finalBids[team.name] || 0;
+  const [question] = FINAL_QUESTION;
 
   app.innerHTML = `
     <div class="modal-overlay">
@@ -656,24 +955,6 @@ function showFinalAnswerQuestion(question, correct) {
         <h2>🏆 Отвечает — ${team.name}</h2>
         <div class="question-text">${question}</div>
         <div class="hint">Ставка: <b>${bid}</b></div>
-        <button class="blue" onclick="revealFinalAnswer('${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">👁 ПОКАЗАТЬ ОТВЕТ</button>
-      </div>
-    </div>
-  `;
-}
-
-function revealFinalAnswer(question, correct) {
-  const idx = state.finalTeamIndex;
-  const team = state.teams[idx];
-  const bid = state.finalBids[team.name] || 0;
-
-  app.innerHTML = `
-    <div class="modal-overlay">
-      <div class="modal">
-        <h2>🏆 Отвечает — ${team.name}</h2>
-        <div class="question-text">${question}</div>
-        <div class="hint">Ставка: <b>${bid}</b></div>
-        <div class="answer-text">✅ Правильный ответ: ${correct}</div>
         <button class="green" onclick="finalAward(${idx}, ${bid})">✅ Верно (+${bid})</button>
         <button class="red" onclick="finalPenalty(${idx}, ${bid})">❌ Неверно (−${bid})</button>
       </div>
@@ -694,8 +975,7 @@ function finalPenalty(idx, bid) {
 function nextFinalAnswer() {
   state.finalTeamIndex++;
   if (state.finalTeamIndex < state.teams.length) {
-    const [question, correct] = FINAL_QUESTION;
-    showFinalAnswerQuestion(question, correct);
+    showFinalAnswerQuestion();
   } else {
     showFinalResults();
   }
@@ -707,9 +987,9 @@ function showFinalResults() {
   let html = '<h2>🏆 ИТОГИ ИГРЫ</h2>';
   sorted.forEach((t, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
-    html += `<div style="font-size:1.4em;margin:12px 0;${i===0?'color:#ffd700;font-weight:bold;':''}">${medal} ${t.name}: ${t.score}</div>`;
+    html += `<div style="font-size:1.45em;margin:12px 0;${i===0?'color:#fff6b0;font-weight:bold;text-shadow:0 0 12px #ffe100;':''}">${medal} ${t.name}: ${t.score}</div>`;
   });
-  html += `<div style="margin-top:20px;font-size:1.5em;color:#e94560;font-weight:bold;">Победитель: ${sorted[0].name}!</div>`;
+  html += `<div style="margin-top:20px;font-size:1.55em;color:#ff6b8a;font-weight:bold;text-shadow:0 0 12px rgba(255,59,107,0.9);">Победитель: ${sorted[0].name}!</div>`;
   html += `<button onclick="location.reload()" style="margin-top:20px;">Играть снова</button>`;
   app.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
 }
