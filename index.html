@@ -8,8 +8,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background: radial-gradient(ellipse at top, #1e3a8a 0%, #0f172a 55%, #050814 100%);
-    color: white; min-height: 100vh; padding: 15px;
+    background: radial-gradient(ellipse at top, #3b1e8a 0%, #1e1b4b 40%, #0f172a 75%, #050814 100%);
+    color: #f8fafc; min-height: 100vh; padding: 15px;
     position: relative; overflow-x: hidden;
   }
 
@@ -42,9 +42,9 @@
   .garland-left .bulb::before, .garland-right .bulb::before {
     top: 50%; left: -8px; transform: translateY(-50%);
   }
-  .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 22px #ef4444, 0 0 45px #ef4444; animation-delay: 0s; }
+  .bulb:nth-child(4n+1) { background: #ff3b3b; box-shadow: 0 0 22px #ff3b3b, 0 0 45px #ff3b3b; animation-delay: 0s; }
   .bulb:nth-child(4n+2) { background: #3b82f6; box-shadow: 0 0 22px #3b82f6, 0 0 45px #3b82f6; animation-delay: 0.3s; }
-  .bulb:nth-child(4n+3) { background: #f8fafc; box-shadow: 0 0 22px #f8fafc, 0 0 45px #bfdbfe; animation-delay: 0.6s; }
+  .bulb:nth-child(4n+3) { background: #ffffff; box-shadow: 0 0 22px #ffffff, 0 0 45px #bfdbfe; animation-delay: 0.6s; }
   .bulb:nth-child(4n+4) { background: #ffd700; box-shadow: 0 0 22px #ffd700, 0 0 45px #ffb700; animation-delay: 0.9s; }
   @keyframes glow {
     0%, 100% { opacity: 1; transform: scale(1); }
@@ -69,7 +69,7 @@
 
   .frost {
     width: 14px; height: 14px; border-radius: 50%;
-    background: radial-gradient(circle, #fff 0%, #dbeafe 55%, rgba(255,255,255,0) 75%);
+    background: radial-gradient(circle, #ffffff 0%, #dbeafe 55%, rgba(255,255,255,0) 75%);
     box-shadow: 0 0 12px #fff, 0 0 26px #bfdbfe, 0 0 40px rgba(255,255,255,0.7);
     animation: frostTwinkle 2.4s infinite ease-in-out; position: relative;
   }
@@ -147,6 +147,7 @@
   .subtitle {
     text-align: center; color: #dbeafe; margin-bottom: 18px;
     font-size: 1.05em; font-weight: 600; animation: fadeInUp 0.8s ease both;
+    letter-spacing: 1px;
   }
 
   /* ===== КАРТОЧКИ КОМАНД ===== */
@@ -415,7 +416,7 @@ function createSnow() {
 }
 createSnow();
 
-// ===================== МУЗЫКА (Jingle Bells) =====================
+// ===================== МУЗЫКА =====================
 let audioCtx = null;
 let musicPlaying = false;
 let musicGain = null;
@@ -584,17 +585,17 @@ const ROUNDS = [
   }
 ];
 
-// Уникальные спецвопросы (без дублей)
+// Усложнённые спецвопросы (без дублей с категориями)
 const SPECIAL_CAT = [
-  ["Что находится между горой и долиной?", "Буква И"],
-  ["Какое слово всегда звучит неверно?", "Неверно"],
-  ["Сколько месяцев в году имеют 28 дней?", "Все"],
+  ["Сколько раз можно вычесть 5 из 25?", "Один раз (потом уже 20)"],
+  ["Что идёт вверх, но никогда не спускается вниз?", "Возраст"],
+  ["У отца Мэри 5 дочерей: Чача, Чече, Чичи, Чочо. Как зовут пятую?", "Мэри"],
 ];
 
 const SPECIAL_AUCTION = [
-  ["Сколько концов у одной палки?", "2"],
-  ["Сколько дней в неделе?", "7"],
-  ["Какого цвета шуба Деда Мороза?", "Красная (или синяя)"],
+  ["Сколько месяцев в году имеют 28 дней?", "Все 12"],
+  ["Что можно разбить, даже не прикасаясь к нему?", "Обещание (или тишину)"],
+  ["Чем больше из неё берёшь, тем больше она становится. Что это?", "Яма"],
 ];
 
 const FINAL_QUESTION = ["Сколько пятниц будет в наступающем 2027 году?", "53"];
@@ -617,7 +618,7 @@ const app = document.getElementById('app');
 function renderSetup() {
   app.innerHTML = `
     <div class="setup">
-      <h1>🎄 НОВОГОДНИЕ СЕМЕЙНЫЕ ПОСИДЕЛКИ 🎄</h1>
+      <h1>🎄 Новогодние семейные посиделки 🎄</h1>
       <div class="subtitle">3 команды • 3 раунда + финал</div>
       <p style="margin:20px 0 10px;font-size:1.12em;">Введите названия 3 команд:</p>
       <div id="teamInputs"></div>
@@ -734,9 +735,9 @@ function playRegular(category, cost) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>${category} — ${cost} очков</h2>
+        <h2>${category} — ${cost}</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Выбери команду, которая отвечает:</div>
+        <div class="hint">Кто первый? Выбери команду:</div>
         <div class="team-select">
           ${state.teams.map((t, i) => `<button onclick="askTeam(${i}, '${category}', ${cost})">${t.name}</button>`).join('')}
         </div>
@@ -754,12 +755,12 @@ function askTeam(teamIndex, category, cost) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>${category} — ${cost} очков</h2>
+        <h2>${category} — ${cost}</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Отвечает: <b>${team.name}</b></div>
+        <div class="hint">Отвечает: <b style="color:#ffd700">${team.name}</b></div>
         <button class="green" onclick="awardAndFinish(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
         <button class="red" onclick="wrongAnswer(${teamIndex}, '${category}', ${cost})">❌ Неверно — передать другой</button>
-        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить</button>
       </div>
     </div>
   `;
@@ -775,9 +776,9 @@ function wrongAnswer(teamIndex, category, cost) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>${category} — ${cost} очков</h2>
+        <h2>${category} — ${cost}</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Команда <b>${state.teams[teamIndex].name}</b> ответила неверно (−${cost}).<br>Передать вопрос другой команде?</div>
+        <div class="hint">Команда <b style="color:#fca5a5">${state.teams[teamIndex].name}</b> ответила неверно (−${cost}).<br>Передать вопрос?</div>
         <div class="team-select">
           ${otherTeams.map(x => `<button onclick="askTeam(${x.i}, '${category}', ${cost})">${x.t.name}</button>`).join('')}
         </div>
@@ -799,9 +800,9 @@ function playCatInBag(cost) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>🐱 КОТ В МЕШКЕ — ${cost} очков</h2>
+        <h2>🐱 Кот в мешке — ${cost}</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Выбери команду, которой передаётся вопрос:</div>
+        <div class="hint">Кому передаём вопрос?</div>
         <div class="team-select">
           ${state.teams.map((t, i) => `<button onclick="askCatTeam(${i}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
         </div>
@@ -817,12 +818,12 @@ function askCatTeam(teamIndex, cost, question, correct) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>🐱 Кот в мешке — ${cost} очков</h2>
+        <h2>🐱 Кот в мешке — ${cost}</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Отвечает: <b>${team.name}</b></div>
+        <div class="hint">Отвечает: <b style="color:#ffd700">${team.name}</b></div>
         <button class="green" onclick="awardAndFinish(${teamIndex}, ${cost})">✅ Верно (+${cost})</button>
         <button class="red" onclick="wrongCatAnswer(${teamIndex}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">❌ Неверно — передать другой</button>
-        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить</button>
       </div>
     </div>
   `;
@@ -835,9 +836,9 @@ function wrongCatAnswer(teamIndex, cost, question, correct) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>🐱 Кот в мешке — ${cost} очков</h2>
+        <h2>🐱 Кот в мешке — ${cost}</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Команда <b>${state.teams[teamIndex].name}</b> ответила неверно (−${cost}).<br>Передать вопрос другой команде?</div>
+        <div class="hint">Команда <b style="color:#fca5a5">${state.teams[teamIndex].name}</b> ответила неверно (−${cost}).<br>Передать вопрос?</div>
         <div class="team-select">
           ${otherTeams.map(x => `<button onclick="askCatTeam(${x.i}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${x.t.name}</button>`).join('')}
         </div>
@@ -847,19 +848,16 @@ function wrongCatAnswer(teamIndex, cost, question, correct) {
   `;
 }
 
-// ===================== АУКЦИОН =====================
+// ===================== АУКЦИОН (вопрос скрыт до выбора команды) =====================
 function playAuction(cost) {
-  const [question, correct] = randomChoice(SPECIAL_AUCTION);
-
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>🔨 АУКЦИОН — ${cost} очков</h2>
-        <div class="question-text">${question}</div>
-        <div class="hint">Команды называют ставки вслух. Введи победившую ставку и выбери команду:</div>
-        <input type="number" id="auctionBid" value="${cost}" min="${cost}" style="width:100%;padding:11px;font-size:1.05em;border-radius:10px;border:2px solid #ffd700;background:rgba(30,64,175,0.45);color:white;text-align:center;margin-bottom:12px;">
+        <div class="hint">Вопрос скрыт. Введи ставку и выбери команду-победителя:</div>
+        <input type="number" id="auctionBid" value="${cost}" min="${cost}" placeholder="Ставка" style="width:100%;padding:11px;font-size:1.05em;border-radius:10px;border:2px solid #ffd700;background:rgba(30,64,175,0.45);color:white;text-align:center;margin-bottom:12px;">
         <div class="team-select">
-          ${state.teams.map((t, i) => `<button onclick="askAuctionTeam(${i}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
+          ${state.teams.map((t, i) => `<button onclick="askAuctionTeam(${i}, ${cost})">${t.name}</button>`).join('')}
         </div>
         <button class="gray" onclick="finishQuestion()">← Назад к полю</button>
       </div>
@@ -867,19 +865,20 @@ function playAuction(cost) {
   `;
 }
 
-function askAuctionTeam(teamIndex, question, correct) {
+function askAuctionTeam(teamIndex, cost) {
+  const [question, correct] = randomChoice(SPECIAL_AUCTION);
   const team = state.teams[teamIndex];
-  const bid = parseInt(document.getElementById('auctionBid').value) || 0;
+  const bid = parseInt(document.getElementById('auctionBid').value) || cost;
 
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>🔨 Аукцион — ${bid} очков</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Отвечает: <b>${team.name}</b> (ставка ${bid})</div>
+        <div class="hint">Отвечает: <b style="color:#ffd700">${team.name}</b> (ставка ${bid})</div>
         <button class="green" onclick="awardAndFinish(${teamIndex}, ${bid})">✅ Верно (+${bid})</button>
         <button class="red" onclick="wrongAuctionAnswer(${teamIndex}, ${bid}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">❌ Неверно — передать другой</button>
-        <button class="gray" onclick="finishQuestion()">Пропустить (без очков)</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить</button>
       </div>
     </div>
   `;
@@ -892,13 +891,31 @@ function wrongAuctionAnswer(teamIndex, bid, question, correct) {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>🔨 Аукцион — ${bid} очков</h2>
+        <h2>🔨 Аукцион — ${bid}</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Команда <b>${state.teams[teamIndex].name}</b> ответила неверно (−${bid}).<br>Передать вопрос другой команде?</div>
+        <div class="hint">Команда <b style="color:#fca5a5">${state.teams[teamIndex].name}</b> ответила неверно (−${bid}).<br>Передать вопрос?</div>
         <div class="team-select">
-          ${otherTeams.map(x => `<button onclick="askAuctionTeam(${x.i}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${x.t.name}</button>`).join('')}
+          ${otherTeams.map(x => `<button onclick="askAuctionTeam2(${x.i}, ${bid}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${x.t.name}</button>`).join('')}
         </div>
         <button class="gray" onclick="finishQuestion()">Завершить вопрос</button>
+      </div>
+    </div>
+  `;
+}
+
+// Передача вопроса после неверного ответа на аукционе (вопрос уже виден)
+function askAuctionTeam2(teamIndex, bid, question, correct) {
+  const team = state.teams[teamIndex];
+
+  app.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2>🔨 Аукцион — ${bid} очков</h2>
+        <div class="question-text">${question}</div>
+        <div class="hint">Отвечает: <b style="color:#ffd700">${team.name}</b> (ставка ${bid})</div>
+        <button class="green" onclick="awardAndFinish(${teamIndex}, ${bid})">✅ Верно (+${bid})</button>
+        <button class="red" onclick="wrongAuctionAnswer(${teamIndex}, ${bid}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">❌ Неверно — передать другой</button>
+        <button class="gray" onclick="finishQuestion()">Пропустить</button>
       </div>
     </div>
   `;
@@ -1041,7 +1058,7 @@ function showFinalResults() {
   let html = '<h2>🏆 ИТОГИ ИГРЫ</h2>';
   sorted.forEach((t, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
-    html += `<div style="font-size:1.45em;margin:12px 0;${i===0?'color:#fff6b0;font-weight:bold;text-shadow:0 0 12px #ffd700;':''}">${medal} ${t.name}: ${t.score}</div>`;
+    html += `<div style="font-size:1.45em;margin:12px 0;${i===0?'color:#ffd700;font-weight:bold;text-shadow:0 0 12px #ffd700;':''}">${medal} ${t.name}: ${t.score}</div>`;
   });
   html += `<div style="margin-top:20px;font-size:1.55em;color:#ff6b6b;font-weight:bold;text-shadow:0 0 12px rgba(255,59,107,0.9);">Победитель: ${sorted[0].name}!</div>`;
   html += `<button onclick="location.reload()" style="margin-top:20px;">Играть снова</button>`;
