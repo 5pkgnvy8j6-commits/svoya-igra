@@ -13,6 +13,21 @@
     position: relative; overflow-x: hidden;
   }
 
+  /* ===== ЁЛКА НА ФОНЕ ===== */
+  .christmas-tree-bg {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    z-index: 0; pointer-events: none; opacity: 0.2;
+    width: 440px; max-width: 62vw;
+  }
+  .christmas-tree-bg svg { width: 100%; height: auto; display: block; }
+  .christmas-tree-bg svg .twinkle {
+    animation: twinkle 2s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
   /* ===== ГИРЛЯНДА ===== */
   .garland-top, .garland-bottom {
     position: fixed; left: 0; right: 0; height: 42px;
@@ -159,6 +174,7 @@
     box-shadow: 0 0 22px rgba(255,215,0,0.55), inset 0 0 10px rgba(255,255,255,0.15);
     animation: cardPop 0.5s ease both;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
   }
   .score-card:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 35px rgba(255,215,0,0.85); }
   .score-card:nth-child(1) { animation-delay: 0.1s; }
@@ -171,6 +187,7 @@
   .score-card .team-score {
     font-size: 1.6em; font-weight: bold; color: #fff;
     text-shadow: 0 0 10px rgba(255,255,255,0.7);
+    transition: transform 0.2s ease;
   }
   .score-card.negative { border-color: #ff6b6b; box-shadow: 0 0 22px rgba(255,107,107,0.8); }
   @keyframes cardPop {
@@ -317,10 +334,36 @@
   .player-input-row label { width: 110px; text-align: right; color: #dbeafe; font-weight: 600; font-size: 0.95em; }
   .hint { text-align: center; color: #dbeafe; font-size: 0.95em; margin-bottom: 15px; }
 
+  /* ===== КОНФЕТТИ ===== */
+  .confetti {
+    position: fixed; top: -20px; width: 10px; height: 14px;
+    z-index: 200; pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.8; }
+  }
+
+  /* ===== ЛЕТЯЩИЕ ЦИФРЫ ===== */
+  .fly-score {
+    position: fixed; z-index: 300; font-size: 2em; font-weight: bold;
+    color: #ffd700; text-shadow: 0 0 15px #ffd700, 0 0 30px #ffb700;
+    pointer-events: none; animation: flyToCard 0.9s ease-out forwards;
+  }
+  @keyframes flyToCard {
+    0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+    20% { opacity: 1; transform: scale(1.3); }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0; }
+  }
+
   @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
   @keyframes modalPop { 0% { opacity: 0; transform: scale(0.8) translateY(30px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
 
+  @media (max-width: 900px) {
+    .christmas-tree-bg { width: 340px; }
+  }
   @media (max-width: 600px) {
     h1 { font-size: 1.55em; }
     .cell { padding: 12px 3px; font-size: 1.05em; }
@@ -340,10 +383,77 @@
     .music-btn { top: 44px; right: 44px; width: 42px; height: 42px; font-size: 1.15em; }
     .container { padding: 60px 38px; }
     .tinsel { font-size: 18px; }
+    .christmas-tree-bg { width: 240px; opacity: 0.14; }
   }
 </style>
 </head>
 <body>
+
+<!-- Ёлка на фоне -->
+<div class="christmas-tree-bg" aria-hidden="true">
+  <svg viewBox="0 0 500 620" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#15803d"/>
+        <stop offset="60%" stop-color="#166534"/>
+        <stop offset="100%" stop-color="#14532d"/>
+      </linearGradient>
+      <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff6b0" stop-opacity="1"/>
+        <stop offset="60%" stop-color="#ffd700" stop-opacity="0.8"/>
+        <stop offset="100%" stop-color="#ffb700" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <ellipse cx="250" cy="595" rx="190" ry="22" fill="#000" opacity="0.35"/>
+
+    <rect x="225" y="520" width="50" height="85" fill="#78350f"/>
+    <rect x="225" y="520" width="50" height="85" fill="#451a03" opacity="0.3"/>
+
+    <polygon points="250,60 150,220 350,220" fill="url(#treeGrad)"/>
+    <polygon points="250,170 120,340 380,340" fill="url(#treeGrad)"/>
+    <polygon points="250,290 90,470 410,470" fill="url(#treeGrad)"/>
+    <polygon points="250,410 70,560 430,560" fill="url(#treeGrad)"/>
+
+    <ellipse cx="210" cy="215" rx="28" ry="6" fill="#fff" opacity="0.75"/>
+    <ellipse cx="300" cy="215" rx="24" ry="5" fill="#fff" opacity="0.7"/>
+    <ellipse cx="180" cy="335" rx="32" ry="6" fill="#fff" opacity="0.75"/>
+    <ellipse cx="330" cy="335" rx="28" ry="5" fill="#fff" opacity="0.7"/>
+    <ellipse cx="150" cy="465" rx="36" ry="7" fill="#fff" opacity="0.75"/>
+    <ellipse cx="350" cy="465" rx="32" ry="6" fill="#fff" opacity="0.7"/>
+    <ellipse cx="130" cy="555" rx="40" ry="8" fill="#fff" opacity="0.7"/>
+    <ellipse cx="370" cy="555" rx="36" ry="7" fill="#fff" opacity="0.65"/>
+
+    <circle cx="250" cy="120" r="10" fill="#ef4444"/>
+    <circle cx="250" cy="120" r="4" fill="#fff" opacity="0.6"/>
+    <circle cx="205" cy="165" r="8" fill="#ffd700"/>
+    <circle cx="295" cy="165" r="8" fill="#3b82f6"/>
+    <circle cx="175" cy="240" r="11" fill="#3b82f6"/>
+    <circle cx="325" cy="240" r="11" fill="#ef4444"/>
+    <circle cx="250" cy="280" r="9" fill="#ffd700"/>
+    <circle cx="150" cy="340" r="12" fill="#ffd700"/>
+    <circle cx="350" cy="340" r="12" fill="#22c55e"/>
+    <circle cx="200" cy="380" r="10" fill="#ef4444"/>
+    <circle cx="300" cy="380" r="10" fill="#ffd700"/>
+    <circle cx="130" cy="450" r="13" fill="#ef4444"/>
+    <circle cx="370" cy="450" r="13" fill="#3b82f6"/>
+    <circle cx="250" cy="480" r="11" fill="#22c55e"/>
+    <circle cx="180" cy="520" r="12" fill="#ffd700"/>
+    <circle cx="320" cy="520" r="12" fill="#ef4444"/>
+
+    <circle cx="220" cy="100" r="4" fill="#fff" class="twinkle"/>
+    <circle cx="280" cy="100" r="4" fill="#fff" class="twinkle"/>
+    <circle cx="160" cy="200" r="4" fill="#ffd700" class="twinkle"/>
+    <circle cx="340" cy="200" r="4" fill="#ffd700" class="twinkle"/>
+    <circle cx="110" cy="380" r="4" fill="#fff" class="twinkle"/>
+    <circle cx="390" cy="380" r="4" fill="#fff" class="twinkle"/>
+    <circle cx="90" cy="520" r="4" fill="#ffd700" class="twinkle"/>
+    <circle cx="410" cy="520" r="4" fill="#ffd700" class="twinkle"/>
+
+    <circle cx="250" cy="45" r="55" fill="url(#starGlow)" opacity="0.7"/>
+    <polygon points="250,10 258,35 285,35 263,50 272,78 250,62 228,78 237,50 215,35 242,35" fill="#ffd700" stroke="#fff6b0" stroke-width="1.5"/>
+  </svg>
+</div>
 
 <div class="garland-top" id="garlandTop"></div>
 <div class="garland-bottom" id="garlandBottom"></div>
@@ -476,6 +586,58 @@ function toggleMusic() {
   }
 }
 
+// ===================== КОНФЕТТИ =====================
+function launchConfetti(count = 80) {
+  const colors = ['#ff3b3b', '#ffd700', '#3b82f6', '#22c55e', '#ff4dff', '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = (Math.random() * 8 + 6) + 'px';
+    c.style.height = (Math.random() * 10 + 8) + 'px';
+    c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    c.style.animationDelay = (Math.random() * 0.8) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+
+// ===================== ЛЕТЯЩИЕ ЦИФРЫ =====================
+function flyScore(teamIndex, amount) {
+  requestAnimationFrame(() => {
+    const cards = document.querySelectorAll('.score-card');
+    const card = cards[teamIndex];
+    if (!card) return;
+
+    const rect = card.getBoundingClientRect();
+    const targetX = rect.left + rect.width / 2;
+    const targetY = rect.top + rect.height / 2;
+
+    const startX = window.innerWidth / 2;
+    const startY = window.innerHeight / 2;
+
+    const el = document.createElement('div');
+    el.className = 'fly-score';
+    el.textContent = '+' + amount;
+    el.style.left = startX + 'px';
+    el.style.top = startY + 'px';
+    el.style.setProperty('--dx', (targetX - startX) + 'px');
+    el.style.setProperty('--dy', (targetY - startY) + 'px');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+
+    setTimeout(() => {
+      card.style.transform = 'scale(1.15)';
+      card.style.boxShadow = '0 0 45px rgba(255,215,0,1)';
+      setTimeout(() => {
+        card.style.transform = '';
+        card.style.boxShadow = '';
+      }, 300);
+    }, 400);
+  });
+}
+
 // ===================== ДАННЫЕ =====================
 const ROUNDS = [
   {
@@ -567,12 +729,12 @@ const ROUNDS = [
         1200: ["Сколько материков на Земле?", "6 (или 7)"],
         1500: ["Какой остров самый большой в мире?", "Гренландия"],
       },
-      "😄 Юмор": {
-        300: ["Что можно приготовить, но нельзя съесть?", "Уроки"],
-        600: ["Какая птица не летает, но быстро бегает?", "Страус"],
-        900: ["У кого есть шапка без головы и нога без сапога?", "Гриб"],
-        1200: ["Что бьют, а оно не плачет?", "Барабан"],
-        1500: ["Какое слово всегда пишется неправильно?", "Неправильно"],
+      "🎵 Песни по эмодзи": {
+        300: ["🐊🎂🎶", "«Песенка Крокодила Гены» («Пусть бегут неуклюже»)"],
+        600: ["🟦🚃", "«Голубой вагон»"],
+        900: ["🌹🔴1️⃣0️⃣0️⃣0️⃣0️⃣0️⃣0️⃣", "«Миллион алых роз» (Алла Пугачёва)"],
+        1200: ["⏰5️⃣", "«Пять минут» (из «Карнавальной ночи»)"],
+        1500: ["🦗🌿", "«В траве сидел кузнечик»"],
       },
       "🎲 Разное": {
         300: ["Сколько дней в году?", "365 (366)"],
@@ -585,7 +747,6 @@ const ROUNDS = [
   }
 ];
 
-// Усложнённые спецвопросы (без дублей с категориями)
 const SPECIAL_CAT = [
   ["Сколько раз можно вычесть 5 из 25?", "Один раз (потом уже 20)"],
   ["Что идёт вверх, но никогда не спускается вниз?", "Возраст"],
@@ -791,6 +952,7 @@ function wrongAnswer(teamIndex, category, cost) {
 function awardAndFinish(teamIndex, cost) {
   state.teams[teamIndex].score += cost;
   finishQuestion();
+  setTimeout(() => flyScore(teamIndex, cost), 50);
 }
 
 // ===================== КОТ В МЕШКЕ =====================
@@ -848,7 +1010,7 @@ function wrongCatAnswer(teamIndex, cost, question, correct) {
   `;
 }
 
-// ===================== АУКЦИОН (вопрос скрыт до выбора команды) =====================
+// ===================== АУКЦИОН =====================
 function playAuction(cost) {
   app.innerHTML = `
     <div class="modal-overlay">
@@ -903,7 +1065,6 @@ function wrongAuctionAnswer(teamIndex, bid, question, correct) {
   `;
 }
 
-// Передача вопроса после неверного ответа на аукционе (вопрос уже виден)
 function askAuctionTeam2(teamIndex, bid, question, correct) {
   const team = state.teams[teamIndex];
 
@@ -937,9 +1098,8 @@ function cancelQuestion(category, cost) {
   renderRound();
 }
 
-// ===================== ФИНАЛ =====================
+// ===================== ФИНАЛ (вопрос скрыт до окончания ставок) =====================
 function renderFinal() {
-  const [question] = FINAL_QUESTION;
   state.finalBids = {};
   state.finalTeamIndex = 0;
 
@@ -947,8 +1107,7 @@ function renderFinal() {
     <div class="modal-overlay">
       <div class="modal">
         <h2>🏆 ФИНАЛ</h2>
-        <div class="question-text">${question}</div>
-        <div class="hint">Каждая команда делает ставку, затем отвечает.</div>
+        <div class="hint">Сначала все команды делают ставки. Вопрос появится после того, как ставки будут сделаны.</div>
         <button class="blue" onclick="startFinalBids()">НАЧАТЬ СТАВКИ</button>
       </div>
     </div>
@@ -1000,9 +1159,9 @@ function showFinalAnswerIntro() {
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
-        <h2>🏆 ФИНАЛ — ОТВЕТЫ</h2>
+        <h2>🏆 ФИНАЛ — ВОПРОС</h2>
         <div class="question-text">${question}</div>
-        <div class="hint">Все ставки сделаны. Команды отвечают по очереди.</div>
+        <div class="hint">Ставки сделаны. Теперь команды отвечают по очереди.</div>
         <button class="blue" onclick="startFinalAnswers()">НАЧАТЬ ОТВЕТЫ</button>
       </div>
     </div>
@@ -1036,6 +1195,7 @@ function showFinalAnswerQuestion() {
 function finalAward(idx, bid) {
   state.teams[idx].score += bid;
   nextFinalAnswer();
+  setTimeout(() => flyScore(idx, bid), 50);
 }
 
 function finalPenalty(idx, bid) {
@@ -1052,8 +1212,9 @@ function nextFinalAnswer() {
   }
 }
 
-// ===================== ИТОГИ =====================
+// ===================== ИТОГИ + КОНФЕТТИ =====================
 function showFinalResults() {
+  launchConfetti(120);
   const sorted = [...state.teams].sort((a, b) => b.score - a.score);
   let html = '<h2>🏆 ИТОГИ ИГРЫ</h2>';
   sorted.forEach((t, i) => {
