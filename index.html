@@ -20,13 +20,8 @@
     width: 440px; max-width: 62vw;
   }
   .christmas-tree-bg svg { width: 100%; height: auto; display: block; }
-  .christmas-tree-bg svg .twinkle {
-    animation: twinkle 2s infinite ease-in-out;
-  }
-  @keyframes twinkle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
+  .christmas-tree-bg svg .twinkle { animation: twinkle 2s infinite ease-in-out; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
   /* ===== ГИРЛЯНДА ===== */
   .garland-top, .garland-bottom {
@@ -404,17 +399,13 @@
         <stop offset="100%" stop-color="#ffb700" stop-opacity="0"/>
       </radialGradient>
     </defs>
-
     <ellipse cx="250" cy="595" rx="190" ry="22" fill="#000" opacity="0.35"/>
-
     <rect x="225" y="520" width="50" height="85" fill="#78350f"/>
     <rect x="225" y="520" width="50" height="85" fill="#451a03" opacity="0.3"/>
-
     <polygon points="250,60 150,220 350,220" fill="url(#treeGrad)"/>
     <polygon points="250,170 120,340 380,340" fill="url(#treeGrad)"/>
     <polygon points="250,290 90,470 410,470" fill="url(#treeGrad)"/>
     <polygon points="250,410 70,560 430,560" fill="url(#treeGrad)"/>
-
     <ellipse cx="210" cy="215" rx="28" ry="6" fill="#fff" opacity="0.75"/>
     <ellipse cx="300" cy="215" rx="24" ry="5" fill="#fff" opacity="0.7"/>
     <ellipse cx="180" cy="335" rx="32" ry="6" fill="#fff" opacity="0.75"/>
@@ -423,7 +414,6 @@
     <ellipse cx="350" cy="465" rx="32" ry="6" fill="#fff" opacity="0.7"/>
     <ellipse cx="130" cy="555" rx="40" ry="8" fill="#fff" opacity="0.7"/>
     <ellipse cx="370" cy="555" rx="36" ry="7" fill="#fff" opacity="0.65"/>
-
     <circle cx="250" cy="120" r="10" fill="#ef4444"/>
     <circle cx="250" cy="120" r="4" fill="#fff" opacity="0.6"/>
     <circle cx="205" cy="165" r="8" fill="#ffd700"/>
@@ -440,7 +430,6 @@
     <circle cx="250" cy="480" r="11" fill="#22c55e"/>
     <circle cx="180" cy="520" r="12" fill="#ffd700"/>
     <circle cx="320" cy="520" r="12" fill="#ef4444"/>
-
     <circle cx="220" cy="100" r="4" fill="#fff" class="twinkle"/>
     <circle cx="280" cy="100" r="4" fill="#fff" class="twinkle"/>
     <circle cx="160" cy="200" r="4" fill="#ffd700" class="twinkle"/>
@@ -449,7 +438,6 @@
     <circle cx="390" cy="380" r="4" fill="#fff" class="twinkle"/>
     <circle cx="90" cy="520" r="4" fill="#ffd700" class="twinkle"/>
     <circle cx="410" cy="520" r="4" fill="#ffd700" class="twinkle"/>
-
     <circle cx="250" cy="45" r="55" fill="url(#starGlow)" opacity="0.7"/>
     <polygon points="250,10 258,35 285,35 263,50 272,78 250,62 228,78 237,50 215,35 242,35" fill="#ffd700" stroke="#fff6b0" stroke-width="1.5"/>
   </svg>
@@ -659,12 +647,12 @@ const ROUNDS = [
         400: ["Какое блюдо готовят из слоёв овощей и майонеза?", "Селёдка под шубой"],
         500: ["Из какой страны пришла традиция есть оливье?", "Франция"],
       },
-      "❄️ Зима": {
-        100: ["Как называется зимний праздник 7 января?", "Рождество"],
-        200: ["Какой месяц открывает зиму?", "Декабрь"],
-        300: ["Как называется явление, когда снег тает и снова замерзает?", "Гололедица"],
-        400: ["Как называют сильный снегопад?", "Метель (вьюга)"],
-        500: ["Какой день самый короткий в году?", "21 декабря (зимнее солнцестояние)"],
+      "🔤 Анаграммы": {
+        100: ["СОСНА — переставь буквы", "НАСОС"],
+        200: ["МЫШКА — переставь буквы", "КАМЫШ"],
+        300: ["АПЕЛЬСИН — переставь буквы", "СПАНИЕЛЬ"],
+        400: ["ВЕСНА — переставь буквы", "НАВЕС"],
+        500: ["ЛЕПЕСТОК — переставь буквы", "ТЕЛЕСКОП"],
       },
       "🏠 Место нашей встречи": {
         100: ["Какой адрес у места нашей встречи?", "Гусарова 5а, квартира 309"],
@@ -955,18 +943,15 @@ function awardAndFinish(teamIndex, cost) {
   setTimeout(() => flyScore(teamIndex, cost), 50);
 }
 
-// ===================== КОТ В МЕШКЕ =====================
+// ===================== КОТ В МЕШКЕ (сначала выбор команды) =====================
 function playCatInBag(cost) {
-  const [question, correct] = randomChoice(SPECIAL_CAT);
-
   app.innerHTML = `
     <div class="modal-overlay">
       <div class="modal">
         <h2>🐱 Кот в мешке — ${cost}</h2>
-        <div class="question-text">${question}</div>
-        <div class="hint">Кому передаём вопрос?</div>
+        <div class="hint">Вопрос скрыт. Выбери команду, которой передаётся вопрос:</div>
         <div class="team-select">
-          ${state.teams.map((t, i) => `<button onclick="askCatTeam(${i}, ${cost}, '${question.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')">${t.name}</button>`).join('')}
+          ${state.teams.map((t, i) => `<button onclick="askCatTeam(${i}, ${cost})">${t.name}</button>`).join('')}
         </div>
         <button class="gray" onclick="finishQuestion()">← Назад к полю</button>
       </div>
@@ -974,7 +959,8 @@ function playCatInBag(cost) {
   `;
 }
 
-function askCatTeam(teamIndex, cost, question, correct) {
+function askCatTeam(teamIndex, cost) {
+  const [question, correct] = randomChoice(SPECIAL_CAT);
   const team = state.teams[teamIndex];
 
   app.innerHTML = `
@@ -1010,7 +996,7 @@ function wrongCatAnswer(teamIndex, cost, question, correct) {
   `;
 }
 
-// ===================== АУКЦИОН =====================
+// ===================== АУКЦИОН (вопрос скрыт до выбора команды) =====================
 function playAuction(cost) {
   app.innerHTML = `
     <div class="modal-overlay">
